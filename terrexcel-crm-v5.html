@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TERREXCEL CRM v5 — All Masters + Google Sheets</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1E3A5F;--teal:#0F6E56;--blue:#185FA5;--amber:#854F0B;--purple:#534AB7;--green:#27AE60;--red:#C0392B;--ink:#0D1B2A;--paper:#F5F4EF;--mist:#EBF3FB;--sand:#FEF9E7;--sage:#EAF3DE;--line:#D0CEC6;--white:#FFFFFF;--mono:'DM Mono',monospace;--sans:'Syne',sans-serif;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--mono);background:var(--paper);color:var(--ink);min-height:100vh;font-size:13px;}
+
+.topbar{background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;height:52px;border-bottom:3px solid var(--blue);position:sticky;top:0;z-index:200;}
+.topbar-logo{font-family:var(--sans);font-weight:800;font-size:14px;letter-spacing:.06em;display:flex;align-items:center;gap:10px;}
+.topbar-logo span{color:#60B8FF;}
+.topbar-badge{background:var(--blue);border-radius:3px;padding:2px 7px;font-size:9px;letter-spacing:.12em;}
+.topbar-right{display:flex;align-items:center;gap:8px;}
+
+/* SYNC */
+.sync-pill{display:flex;align-items:center;gap:6px;padding:4px 11px;border-radius:20px;background:rgba(255,255,255,.08);cursor:pointer;border:1px solid rgba(255,255,255,.1);transition:.15s;}
+.sync-pill:hover{background:rgba(255,255,255,.15);}
+.sdot{width:7px;height:7px;border-radius:50%;background:#666;flex-shrink:0;}
+.sdot.ok{background:#27AE60;box-shadow:0 0 0 3px rgba(39,174,96,.25);}
+.sdot.sync{background:#F39C12;animation:blink 0.8s infinite;}
+.sdot.err{background:#E74C3C;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+.slabel{font-size:10px;color:#aac;letter-spacing:.03em;}
+.qbadge{background:#F39C12;color:#fff;border-radius:10px;font-size:9px;padding:1px 5px;font-weight:700;display:none;}
+.qbadge.show{display:inline;}
+
+/* SETUP BANNER */
+.setup-banner{background:linear-gradient(120deg,#0a5240,#185FA5);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.setup-banner.gone{display:none;}
+.setup-banner-text h3{font-family:var(--sans);font-size:13px;font-weight:700;margin-bottom:2px;}
+.setup-banner-text p{font-size:10px;opacity:.8;}
+.setup-banner input{font-family:var(--mono);font-size:11px;padding:7px 11px;border:none;border-radius:4px;width:420px;outline:none;background:rgba(255,255,255,.15);color:#fff;flex:1;}
+.setup-banner input::placeholder{color:rgba(255,255,255,.45);}
+.setup-banner input:focus{background:rgba(255,255,255,.22);}
+
+/* BUTTONS */
+.btn{font-family:var(--mono);font-size:11px;font-weight:500;padding:5px 12px;border-radius:4px;border:none;cursor:pointer;letter-spacing:.03em;transition:filter .15s,transform .1s;white-space:nowrap;}
+.btn:hover{filter:brightness(1.12);}
+.btn:active{transform:scale(.97);}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+.btn-green{background:var(--green);color:#fff;}
+.btn-amber{background:var(--amber);color:#fff;}
+.btn-purple{background:var(--purple);color:#fff;}
+.btn-teal{background:var(--teal);color:#fff;}
+.btn-blue{background:var(--blue);color:#fff;}
+.btn-navy{background:var(--navy);color:#fff;}
+.btn-red{background:var(--red);color:#fff;}
+.btn-ghost{background:transparent;color:#7a9ab8;border:1px solid rgba(255,255,255,.18);}
+.btn-ghost:hover{background:rgba(255,255,255,.1);}
+.btn-white{background:#fff;color:var(--navy);font-weight:700;}
+.btn-outline{background:transparent;color:var(--blue);border:1px solid var(--line);}
+.btn-outline:hover{background:var(--mist);}
+.btn-edit{background:var(--mist);color:var(--blue);border:1px solid #b8d3ef;font-size:10px;padding:3px 8px;}
+.btn-del{background:#fef0f0;color:var(--red);border:1px solid #f5baba;font-size:10px;padding:3px 8px;}
+.btn-sync-sm{background:#27AE60;color:#fff;font-size:10px;padding:3px 9px;}
+
+/* LAYOUT */
+.shell{display:flex;height:calc(100vh - 52px);}
+
+/* SIDEBAR */
+.sidebar{width:194px;background:var(--navy);color:#a8c4e0;display:flex;flex-direction:column;padding:14px 0 0;flex-shrink:0;border-right:2px solid #162D4A;overflow-y:auto;}
+.slabel-g{font-size:9px;letter-spacing:.18em;font-weight:600;color:#3d6080;padding:0 15px 5px;text-transform:uppercase;}
+.sitem{display:flex;align-items:center;gap:8px;padding:7px 15px;cursor:pointer;font-size:11px;transition:.1s;border-left:3px solid transparent;}
+.sitem:hover{background:rgba(255,255,255,.05);color:#fff;}
+.sitem.on{background:rgba(24,95,165,.3);color:#60B8FF;border-left-color:#60B8FF;}
+.sitem .ico{font-size:13px;width:17px;text-align:center;}
+.ssep{border:none;border-top:1px solid #1D2E40;margin:7px 14px;}
+.sidebar-foot{padding:10px 14px;margin-top:auto;border-top:1px solid #1D2E40;}
+.sync-chip{display:flex;align-items:center;gap:6px;font-size:10px;color:#4a7090;padding:6px 8px;background:rgba(0,0,0,.15);border-radius:4px;}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;padding:16px 20px 60px;}
+
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--line);border-radius:6px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+.card-head{padding:8px 14px;font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff;display:flex;align-items:center;justify-content:space-between;border-radius:6px 6px 0 0;}
+.h-navy{background:var(--navy);}.h-blue{background:var(--blue);}.h-teal{background:var(--teal);}
+.h-amber{background:var(--amber);}.h-purple{background:var(--purple);}.h-green{background:var(--green);}
+.h-red{background:var(--red);}
+.card-body{padding:13px;}
+
+/* GRID */
+.g{display:grid;gap:9px 12px;}
+.g2{grid-template-columns:repeat(2,1fr);}.g3{grid-template-columns:repeat(3,1fr);}
+.g4{grid-template-columns:repeat(4,1fr);}.g5{grid-template-columns:repeat(5,1fr);}
+.g6{grid-template-columns:repeat(6,1fr);}
+
+/* FIELD */
+.field{display:flex;flex-direction:column;gap:3px;}
+.field label{font-size:9px;letter-spacing:.08em;font-weight:600;color:var(--blue);text-transform:uppercase;}
+.field input,.field select,.field textarea{font-family:var(--mono);font-size:11px;padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);outline:none;width:100%;transition:.12s;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(24,95,165,.09);}
+.field .av{padding:6px 8px;border:1px solid #c4d9ed;border-radius:4px;background:var(--mist);color:var(--blue);font-weight:600;min-height:29px;font-size:11px;}
+.note{font-size:9px;color:#999;margin-top:2px;}
+
+/* SEARCHABLE DROPDOWN */
+.sd{position:relative;}
+.dlist{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--blue);border-radius:4px;max-height:200px;overflow-y:auto;z-index:400;display:none;box-shadow:0 6px 20px rgba(0,0,0,.14);}
+.dlist.open{display:block;}
+.ditem{padding:6px 10px;cursor:pointer;font-size:11px;border-bottom:1px solid var(--line);}
+.ditem:last-child{border-bottom:none;}
+.ditem:hover{background:var(--mist);color:var(--blue);}
+.ditem .sub{font-size:9px;color:#888;display:block;margin-top:1px;}
+
+/* MASTER TABLE */
+.mtable{width:100%;border-collapse:collapse;font-size:10px;}
+.mtable th{padding:6px 8px;text-align:left;font-weight:600;font-size:8px;letter-spacing:.07em;text-transform:uppercase;color:#fff;white-space:nowrap;}
+.mtable td{padding:5px 7px;border-bottom:1px solid var(--line);vertical-align:middle;}
+.mtable tr:hover td{background:#f9f8f4;}
+
+/* INLINE TABLES FOR BOOKING */
+.itable{width:100%;border-collapse:collapse;font-size:10px;}
+.itable th{padding:5px 7px;text-align:left;font-size:8px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#fff;white-space:nowrap;}
+.itable td{padding:3px 5px;border-bottom:1px solid var(--line);}
+.ac{background:var(--mist);color:var(--blue);font-weight:600;padding:2px 6px;border-radius:2px;display:block;font-size:10px;}
+.tc{background:var(--sage);color:#2a6010;font-weight:700;padding:2px 6px;border-radius:2px;display:block;}
+.xac{background:#EEEDFE;color:#3a35a0;font-weight:600;padding:2px 6px;border-radius:2px;display:block;font-size:10px;}
+.tac{background:var(--sand);color:#6B4A0B;font-weight:600;padding:2px 6px;border-radius:2px;display:block;font-size:10px;}
+
+/* SUMMARY */
+.srow{display:flex;justify-content:space-between;align-items:center;padding:6px 11px;border-bottom:1px solid var(--line);}
+.srow:last-child{border-bottom:none;}
+.srow.hl{background:var(--mist);}
+.srow.tot{background:var(--navy);color:#fff;font-weight:700;}
+.srow.grand{background:var(--green);color:#fff;font-weight:700;font-size:14px;}
+.pp-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0;}
+.pp-box{background:var(--sand);border:1px solid #e8d5aa;border-radius:4px;padding:5px;text-align:center;}
+.pp-box .ppl{font-size:8px;color:#6B4A0B;font-weight:700;text-transform:uppercase;margin-bottom:2px;}
+.pp-box .ppv{font-size:11px;font-weight:700;color:var(--amber);}
+
+/* WORKFLOW */
+.wfstrip{display:flex;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px;}
+.wfs{flex:1;text-align:center;padding:7px 2px;font-size:8px;font-weight:600;text-transform:uppercase;color:#7a8a9a;border-right:1px solid var(--line);}
+.wfs:last-child{border-right:none;}
+.wfs .wn{display:block;font-size:13px;margin-bottom:1px;}
+.wfs.done{background:var(--sage);color:#3B6D11;}
+.wfs.on{background:var(--mist);color:var(--blue);border-bottom:3px solid var(--blue);}
+
+/* STATUS BADGES */
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:9px;font-weight:700;white-space:nowrap;}
+.b-new{background:#F1EFE8;color:#5a5030;}.b-quote{background:#E6F1FB;color:#18508A;}
+.b-amend{background:#FAEEDA;color:#7A4308;}.b-followup{background:#FEF9E7;color:#7A6010;}
+.b-hold{background:#FAECE7;color:#8B3220;}.b-confirm{background:#EAF3DE;color:#2A6012;}
+.b-payment{background:#EEEDFE;color:#3A35A0;}.b-voucher{background:#E1F5EE;color:#0A5A3C;}
+.b-cancel{background:#FCEBEB;color:#8B1C1C;}
+.b-peak{background:#FAEEDA;color:#7A4308;}.b-high{background:#EBF3FB;color:#18508A;}
+.b-low{background:#EAF3DE;color:#2A6012;}.b-fs{background:#EAF3DE;color:#2A6012;}
+.b-or{background:#FAEEDA;color:#7A4308;}.b-stop{background:#FCEBEB;color:#8B1C1C;}
+.b-yes{background:#EAF3DE;color:#2A6012;}.b-no{background:#FCEBEB;color:#8B1C1C;}
+
+/* SEARCH BAR */
+.sbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:10px;}
+.sbar input,.sbar select{font-family:var(--mono);font-size:11px;padding:6px 9px;border:1px solid var(--line);border-radius:4px;outline:none;background:#fff;}
+.sbar input:focus,.sbar select:focus{border-color:var(--blue);}
+.sbar input{flex:1;min-width:140px;}
+
+/* GROUP LABEL */
+.glabel{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:8px 0 3px;color:#888;border-top:1px solid var(--line);margin-top:4px;}
+.glabel:first-child{border-top:none;margin-top:0;padding-top:0;}
+
+/* MODAL */
+.moverlay{display:none;position:fixed;inset:0;background:rgba(10,20,35,.75);z-index:500;align-items:center;justify-content:center;}
+.moverlay.open{display:flex;}
+.modal{background:#fff;border-radius:8px;width:960px;max-width:97vw;padding:20px 24px 24px;box-shadow:0 10px 50px rgba(0,0,0,.3);max-height:93vh;overflow-y:auto;}
+.modal-sm{width:520px;}
+.modal h3{font-family:var(--sans);font-size:13px;font-weight:700;margin-bottom:13px;color:var(--navy);display:flex;align-items:center;gap:7px;}
+.mactions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--navy);color:#fff;padding:10px 16px;border-radius:6px;font-size:11px;font-weight:500;box-shadow:0 4px 20px rgba(0,0,0,.25);transform:translateY(80px);opacity:0;transition:.3s ease;z-index:999;max-width:360px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.ok{border-left:4px solid var(--green);}
+.toast.err{border-left:4px solid var(--red);}
+.toast.inf{border-left:4px solid var(--blue);}
+.toast.sync{border-left:4px solid #F39C12;}
+
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+hr.div{border:none;border-top:1px solid var(--line);margin:10px 0;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-thumb{background:#c0ccd8;border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <svg width="19" height="19" viewBox="0 0 20 20" fill="none"><rect width="20" height="20" rx="4" fill="#185FA5"/><path d="M4 14l4-8 4 5 2-3 2 6" stroke="#60B8FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    TERREXCEL <span>CO.,LTD</span>
+    <div class="topbar-badge">CRM v5 • LIVE SHEETS</div>
+  </div>
+  <div class="topbar-right">
+    <div class="sync-pill" onclick="testConn()" title="Click to test">
+      <div class="sdot" id="sdot"></div>
+      <span class="slabel" id="slabel">Not connected</span>
+      <span class="qbadge" id="qbadge">0</span>
+    </div>
+    <button class="btn btn-ghost" onclick="showTab('bookings')">📋 Bookings</button>
+    <button class="btn btn-green" onclick="saveBooking()">💾 Save</button>
+    <button class="btn btn-amber" onclick="openM('fu-modal')">📞 F/U</button>
+    <button class="btn btn-ghost" onclick="openM('settings-modal')">⚙️</button>
+  </div>
+</div>
+
+<!-- SETUP BANNER -->
+<div class="setup-banner" id="setupBanner">
+  <div class="setup-banner-text">
+    <h3>🔗 Connect to Google Sheets</h3>
+    <p>Paste your Apps Script Web App URL to enable live sync across all masters</p>
+  </div>
+  <input type="text" id="apiUrlInput" placeholder="https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec">
+  <div style="display:flex;gap:7px;">
+    <button class="btn btn-white" onclick="connectSheet()">🔗 Connect</button>
+    <button class="btn btn-ghost" onclick="document.getElementById('setupBanner').classList.add('gone')">✕</button>
+  </div>
+</div>
+
+<div class="shell">
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div style="margin-bottom:4px;">
+    <div class="slabel-g">Booking</div>
+    <div class="sitem on" id="si-entry" onclick="showTab('entry');sa('si-entry')"><span class="ico">✏️</span>Booking Entry</div>
+    <div class="sitem" id="si-bookings" onclick="showTab('bookings');sa('si-bookings')"><span class="ico">📋</span>All Bookings</div>
+  </div>
+  <hr class="ssep">
+  <div style="margin-bottom:4px;">
+    <div class="slabel-g">Masters</div>
+    <div class="sitem" id="si-hm" onclick="showTab('hm');sa('si-hm');renderHM()"><span class="ico">🏨</span>Hotel Master</div>
+    <div class="sitem" id="si-tm" onclick="showTab('tm');sa('si-tm');renderTM()"><span class="ico">🗺️</span>Tour Master</div>
+    <div class="sitem" id="si-xm" onclick="showTab('xm');sa('si-xm');renderXM()"><span class="ico">🚌</span>Transfer Master</div>
+    <div class="sitem" id="si-am" onclick="showTab('am');sa('si-am');renderAM()"><span class="ico">👤</span>Agent Master</div>
+  </div>
+  <hr class="ssep">
+  <div style="margin-bottom:4px;">
+    <div class="slabel-g">Workflow</div>
+    <div class="sitem" onclick="openM('pay-modal')"><span class="ico">💰</span>Mark Payment</div>
+    <div class="sitem" onclick="genVoucher()"><span class="ico">🎫</span>Gen Voucher</div>
+    <div class="sitem" id="si-fu" onclick="showTab('fu');sa('si-fu')"><span class="ico">📞</span>Follow-ups</div>
+  </div>
+  <hr class="ssep">
+  <div style="margin-bottom:4px;">
+    <div class="slabel-g">Sync</div>
+    <div class="sitem" onclick="syncAll()"><span class="ico">☁️</span>Sync All</div>
+    <div class="sitem" onclick="pullAll()"><span class="ico">⬇️</span>Pull All</div>
+  </div>
+  <div class="sidebar-foot">
+    <div class="sync-chip">
+      <div class="sdot" id="sdot2"></div>
+      <span id="lastSync" style="font-size:10px;">Never synced</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- ════ BOOKING ENTRY ════ -->
+<div id="tab-entry" class="tab-content active">
+  <div class="wfstrip">
+    <div class="wfs on" id="wf0"><span class="wn">📥</span>New</div>
+    <div class="wfs" id="wf1"><span class="wn">📄</span>Quote</div>
+    <div class="wfs" id="wf2"><span class="wn">✏️</span>Amend</div>
+    <div class="wfs" id="wf3"><span class="wn">📞</span>Follow</div>
+    <div class="wfs" id="wf4"><span class="wn">⏸</span>Hold</div>
+    <div class="wfs" id="wf5"><span class="wn">✅</span>Confirmed</div>
+    <div class="wfs" id="wf6"><span class="wn">💰</span>Payment</div>
+    <div class="wfs" id="wf7"><span class="wn">🎫</span>Voucher</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head h-blue">📋 ENQUIRY INFORMATION</div>
+    <div class="card-body">
+      <div class="g g4" style="margin-bottom:9px;">
+        <div class="field"><label>Ticket No *</label><input type="text" id="ticketNo" placeholder="TRX-2025-001"></div>
+        <div class="field"><label>Client Name *</label><input type="text" id="clientName" placeholder="Full name"></div>
+        <div class="field"><label>Client Phone</label><input type="text" id="clientPhone" placeholder="+91..."></div>
+        <div class="field"><label>Status</label>
+          <select id="statusField" onchange="updateWF()">
+            <option>New Enquiry</option><option>Quote Sent</option><option>Amendment</option>
+            <option>Follow-up</option><option>Hold</option><option>Confirmed</option>
+            <option>Payment Received</option><option>Voucher Issued</option><option>Cancelled</option>
+          </select>
+        </div>
+      </div>
+      <div class="g g4" style="margin-bottom:9px;">
+        <div class="field"><label>Agent (Search)</label>
+          <div class="sd"><input type="text" id="agentSearch" placeholder="Type name/agency..." oninput="searchAgent(this.value)" onblur="hd('agentDrop')" onfocus="searchAgent(this.value)">
+          <div class="dlist" id="agentDrop"></div></div><input type="hidden" id="agentId">
+        </div>
+        <div class="field"><label>Agency</label><input type="text" id="agencyName"></div>
+        <div class="field"><label>Agent Email</label><input type="text" id="agentEmail" style="background:var(--mist);" readonly></div>
+        <div class="field"><label>Source</label>
+          <select id="enquirySource"><option>Outlook Email</option><option>WhatsApp</option><option>Phone</option><option>Walk-in</option><option>Website</option></select>
+        </div>
+      </div>
+      <div class="g g4">
+        <div class="field"><label>Country</label>
+          <select id="destCountry" onchange="updateCities()">
+            <option value="">— Select —</option>
+            <option>Thailand</option><option>UAE</option><option>Singapore</option>
+            <option>Malaysia</option><option>Bali</option><option>Vietnam</option>
+            <option>Maldives</option><option>Sri Lanka</option>
+          </select>
+        </div>
+        <div class="field"><label>Cities</label>
+          <div id="cityBoxes" style="border:1px solid var(--line);border-radius:4px;padding:4px 7px;background:#fff;min-height:28px;max-height:66px;overflow-y:auto;font-size:10px;"><span style="color:#aaa;">Select country</span></div>
+        </div>
+        <div class="field"><label>Travel From</label><input type="date" id="travelFrom" oninput="calcN()"></div>
+        <div class="field"><label>Travel To</label><input type="date" id="travelTo" oninput="calcN()"></div>
+        <div class="field"><label>Nights (auto)</label><div class="av" id="nightsDisplay">—</div></div>
+        <div class="field"><label>Created Date</label><div class="av" id="createdDate"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head h-blue">👥 PAX & ROOMS</div>
+    <div class="card-body">
+      <div class="g g5" style="margin-bottom:8px;">
+        <div class="field"><label>Adults</label><input type="number" id="adults" min="0" value="2" oninput="autoCalc()"></div>
+        <div class="field"><label>CWB</label><input type="number" id="cwb" min="0" value="0" oninput="autoCalc()"></div>
+        <div class="field"><label>CNB</label><input type="number" id="cnb" min="0" value="0" oninput="autoCalc()"></div>
+        <div class="field"><label>Infants</label><input type="number" id="infants" min="0" value="0" oninput="autoCalc()"></div>
+        <div class="field"><label>Total Pax</label><div class="av" id="totalPax">2</div></div>
+      </div>
+      <div class="g g5">
+        <div class="field"><label>Double Rooms</label><input type="number" id="dblR" min="0" value="1" oninput="autoCalc()"></div>
+        <div class="field"><label>Single Rooms</label><input type="number" id="sglR" min="0" value="0" oninput="autoCalc()"></div>
+        <div class="field"><label>Triple Rooms</label><input type="number" id="triR" min="0" value="0" oninput="autoCalc()"></div>
+        <div class="field"><label>Quad Rooms</label><input type="number" id="quadR" min="0" value="0" oninput="autoCalc()"></div>
+        <div class="field"><label>ExBed Adult</label><input type="number" id="exbA" min="0" value="0" oninput="autoCalc()"></div>
+        <div class="field"><label>ExBed Child</label><input type="number" id="exbC" min="0" value="0" oninput="autoCalc()"></div>
+        <div class="field"><label>CWB Rooms</label><input type="number" id="cwbR" min="0" value="0" oninput="autoCalc()"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head h-teal">🏨 HOTELS (Multiple — City-wise from Hotel Master)</div>
+    <div class="card-body" style="padding:0 0 8px;">
+      <div style="overflow-x:auto;"><table class="itable" id="hotelTable">
+        <thead><tr style="background:var(--teal);"><th>#</th><th>City</th><th style="min-width:140px;">Hotel</th><th>Season</th><th>Room Cat.</th><th>Meal</th><th>Nights</th><th>DBL ฿</th><th>SGL ฿</th><th>Triple ฿</th><th>ExBed ฿</th><th>CWB ฿</th><th>Total ฿</th><th></th></tr></thead>
+        <tbody id="hotelRows"></tbody>
+      </table></div>
+      <div style="padding:6px 12px;"><button class="btn btn-teal" style="font-size:10px;padding:3px 9px;" onclick="addHR()">+ Add Hotel</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head h-purple">🚌 TRANSFERS (City-wise from Transfer Master)</div>
+    <div class="card-body" style="padding:0 0 8px;">
+      <div style="overflow-x:auto;"><table class="itable" id="xfrTable">
+        <thead><tr style="background:var(--purple);"><th>#</th><th>City</th><th style="min-width:140px;">Transfer</th><th>Type</th><th>Vehicle</th><th>Rate ฿</th><th>Vehicles</th><th>Trips</th><th>Total ฿</th><th></th></tr></thead>
+        <tbody id="xfrRows"></tbody>
+      </table></div>
+      <div style="padding:6px 12px;"><button class="btn btn-purple" style="font-size:10px;padding:3px 9px;" onclick="addXR()">+ Add Transfer</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head h-amber">🗺️ TOURS (City-wise from Tour Master)</div>
+    <div class="card-body" style="padding:0 0 8px;">
+      <div style="overflow-x:auto;"><table class="itable" id="tourTable">
+        <thead><tr style="background:var(--amber);"><th>#</th><th>City</th><th style="min-width:140px;">Tour</th><th>Type</th><th>Adult ฿</th><th>Child ฿</th><th>Inf ฿</th><th>Qty A</th><th>Qty C</th><th>Qty I</th><th>Total ฿</th><th></th></tr></thead>
+        <tbody id="tourRows"></tbody>
+      </table></div>
+      <div style="padding:6px 12px;"><button class="btn btn-amber" style="font-size:10px;padding:3px 9px;" onclick="addTR()">+ Add Tour</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head h-navy">🧮 COSTING SUMMARY</div>
+    <div class="card-body" style="padding:0;">
+      <div class="g g4" style="padding:11px 12px 0;">
+        <div class="field"><label>USD → THB</label><input type="number" id="usdThb" value="34.50" step="0.01" oninput="autoCalc()"></div>
+        <div class="field"><label>THB → INR</label><input type="number" id="thbInr" value="2.35" step="0.01" oninput="autoCalc()"></div>
+        <div class="field"><label>Margin %</label><input type="number" id="margin" value="10" step="0.5" oninput="autoCalc()"></div>
+        <div class="field"><label>Other Costs ฿</label><input type="number" id="otherCost" value="0" oninput="autoCalc()"></div>
+      </div>
+      <div style="padding:8px 12px 0;">
+        <div style="font-size:9px;font-weight:700;letter-spacing:.08em;color:var(--amber);text-transform:uppercase;margin-bottom:6px;">Per Person Breakdown (฿)</div>
+        <div class="pp-grid">
+          <div class="pp-box"><div class="ppl">Adult</div><div class="ppv" id="pp_a">0</div></div>
+          <div class="pp-box"><div class="ppl">CWB</div><div class="ppv" id="pp_cwb">0</div></div>
+          <div class="pp-box"><div class="ppl">CNB</div><div class="ppv" id="pp_cnb">0</div></div>
+          <div class="pp-box"><div class="ppl">ExBed A</div><div class="ppv" id="pp_ea">0</div></div>
+          <div class="pp-box"><div class="ppl">ExBed C</div><div class="ppv" id="pp_ec">0</div></div>
+          <div class="pp-box"><div class="ppl">Infant</div><div class="ppv" id="pp_inf">0</div></div>
+        </div>
+      </div>
+      <div style="margin-top:6px;">
+        <div class="srow hl"><span style="font-size:10px;">Hotel Total</span><span style="font-weight:600;" id="s_h">฿ 0.00</span></div>
+        <div class="srow hl"><span style="font-size:10px;">Transfer Total</span><span style="font-weight:600;" id="s_x">฿ 0.00</span></div>
+        <div class="srow hl"><span style="font-size:10px;">Tour Total</span><span style="font-weight:600;" id="s_t">฿ 0.00</span></div>
+        <div class="srow hl"><span style="font-size:10px;">Other</span><span style="font-weight:600;" id="s_o">฿ 0.00</span></div>
+        <div class="srow tot"><span>TOTAL (฿)</span><span id="s_tot">฿ 0.00</span></div>
+        <div class="srow"><span style="font-size:10px;">Total (₹)</span><span style="font-weight:600;" id="s_inr">₹ 0.00</span></div>
+        <div class="srow"><span style="font-size:10px;">PP Cost (₹)</span><span style="font-weight:600;" id="s_pp">₹ 0.00</span></div>
+        <div class="srow"><span style="font-size:10px;">Sale Price PP (with margin)</span><span style="font-weight:600;" id="s_sale">₹ 0.00</span></div>
+        <div class="srow grand"><span>🏆 GRAND TOTAL (₹)</span><span id="s_grand">₹ 0.00</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head h-navy">📝 REMARKS & ACTIONS</div>
+    <div class="card-body">
+      <div class="field"><label>Remarks</label><textarea id="remarks" rows="2" style="resize:vertical;"></textarea></div>
+      <div style="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap;">
+        <button class="btn btn-green" onclick="saveBooking()">💾 Save + Sync Sheet</button>
+        <button class="btn btn-amber" onclick="openM('fu-modal')">📞 Follow-up</button>
+        <button class="btn btn-purple" onclick="openM('pay-modal')">💰 Payment</button>
+        <button class="btn btn-teal" onclick="genVoucher()">🎫 Voucher</button>
+        <button class="btn btn-outline" onclick="clearForm()">🗑 Clear</button>
+      </div>
+    </div>
+  </div>
+</div><!-- /tab-entry -->
+
+<!-- ════ ALL BOOKINGS ════ -->
+<div id="tab-bookings" class="tab-content">
+  <div class="card">
+    <div class="card-head h-navy">📋 ALL BOOKINGS
+      <button class="btn btn-sync-sm" onclick="pullSheet('bookings')">⬇️ Pull</button>
+    </div>
+    <div class="card-body" style="padding:10px 0 0;">
+      <div class="sbar" style="padding:0 12px;">
+        <input type="text" placeholder="🔍 Search..." oninput="filterBK(this.value)">
+        <select onchange="filterBKStatus(this.value)" style="min-width:140px;"><option value="">All Statuses</option>
+          <option>New Enquiry</option><option>Quote Sent</option><option>Confirmed</option>
+          <option>Payment Received</option><option>Voucher Issued</option><option>Cancelled</option>
+        </select>
+        <button class="btn btn-green" style="font-size:10px;padding:4px 9px;" onclick="showTab('entry');clearForm()">+ New</button>
+      </div>
+      <div style="overflow-x:auto;"><table class="mtable"><thead><tr style="background:var(--navy);">
+        <th>Ticket</th><th>Client</th><th>Destination</th><th>Dates</th><th>Pax</th><th>Grand Total</th><th>Status</th><th>Paid</th><th>Actions</th>
+      </tr></thead><tbody id="bkTbody"></tbody></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ HOTEL MASTER ════ -->
+<div id="tab-hm" class="tab-content">
+  <div class="card">
+    <div class="card-head h-blue">🏨 HOTEL MASTER — 39 Fields
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sync-sm" onclick="pullSheet('hotels')">⬇️ Pull</button>
+        <button class="btn btn-white" style="font-size:10px;padding:3px 9px;" onclick="openHM()">+ Add Hotel</button>
+      </div>
+    </div>
+    <div class="card-body" style="padding:10px 12px;">
+      <div class="sbar">
+        <input type="text" id="hm_q" placeholder="🔍 Search hotel, city, season, supplier..." oninput="renderHM()">
+        <select id="hm_fc" onchange="renderHM()" style="min-width:110px;"><option value="">All Cities</option></select>
+        <select id="hm_fs" onchange="renderHM()" style="min-width:100px;"><option value="">All Seasons</option><option>Peak</option><option>High</option><option>Low</option><option>Shoulder</option><option>Super Peak</option></select>
+        <select id="hm_fm" onchange="renderHM()" style="min-width:95px;"><option value="">All Markets</option><option>FIT</option><option>GIT</option><option>Corporate</option><option>Government</option></select>
+        <select id="hm_ffs" onchange="renderHM()" style="min-width:105px;"><option value="">Free Sale/OR</option><option>Free Sale</option><option>On Request</option><option>Stop Sale</option></select>
+      </div>
+      <div style="overflow-x:auto;"><table class="mtable" id="hmTable" style="min-width:2000px;"><thead id="hmHead"></thead><tbody id="hmBody"></tbody></table></div>
+      <div id="hmCount" style="font-size:9px;color:#888;margin-top:5px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ TOUR MASTER ════ -->
+<div id="tab-tm" class="tab-content">
+  <div class="card">
+    <div class="card-head h-amber">🗺️ TOUR MASTER — 32 Fields
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sync-sm" onclick="pullSheet('tours')">⬇️ Pull</button>
+        <button class="btn btn-white" style="font-size:10px;padding:3px 9px;" onclick="openTM()">+ Add Tour</button>
+      </div>
+    </div>
+    <div class="card-body" style="padding:10px 12px;">
+      <div class="sbar">
+        <input type="text" id="tm_q" placeholder="🔍 Search tour, city, type, supplier..." oninput="renderTM()">
+        <select id="tm_fc" onchange="renderTM()" style="min-width:110px;"><option value="">All Cities</option></select>
+        <select id="tm_ft" onchange="renderTM()" style="min-width:110px;"><option value="">All Types</option><option>Tour</option><option>Activity</option><option>Excursion</option><option>Sightseeing</option><option>Adventure</option><option>Cultural</option></select>
+        <select id="tm_ffs" onchange="renderTM()" style="min-width:105px;"><option value="">Free Sale/OR</option><option>Free Sale</option><option>On Request</option><option>Stop Sale</option></select>
+        <select id="tm_fs" onchange="renderTM()" style="min-width:100px;"><option value="">All Seasons</option><option>Peak</option><option>High</option><option>Low</option><option>All Year</option></select>
+      </div>
+      <div style="overflow-x:auto;"><table class="mtable" id="tmTable" style="min-width:1600px;"><thead id="tmHead"></thead><tbody id="tmBody"></tbody></table></div>
+      <div id="tmCount" style="font-size:9px;color:#888;margin-top:5px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ TRANSFER MASTER ════ -->
+<div id="tab-xm" class="tab-content">
+  <div class="card">
+    <div class="card-head h-purple">🚌 TRANSFER MASTER — 30 Fields
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sync-sm" onclick="pullSheet('transfers')">⬇️ Pull</button>
+        <button class="btn btn-white" style="font-size:10px;padding:3px 9px;" onclick="openXM()">+ Add Transfer</button>
+      </div>
+    </div>
+    <div class="card-body" style="padding:10px 12px;">
+      <div class="sbar">
+        <input type="text" id="xm_q" placeholder="🔍 Search transfer, city, vehicle, supplier..." oninput="renderXM()">
+        <select id="xm_fc" onchange="renderXM()" style="min-width:110px;"><option value="">All Cities</option></select>
+        <select id="xm_ft" onchange="renderXM()" style="min-width:120px;"><option value="">All Types</option><option>Airport Transfer</option><option>Inter-city</option><option>Disposal</option><option>Sea Transfer</option><option>Point to Point</option></select>
+        <select id="xm_fv" onchange="renderXM()" style="min-width:110px;"><option value="">All Vehicles</option><option>Seat-in-Coach</option><option>Sedan</option><option>Van</option><option>Coach</option><option>Ferry</option><option>Speedboat</option></select>
+      </div>
+      <div style="overflow-x:auto;"><table class="mtable" id="xmTable" style="min-width:1500px;"><thead id="xmHead"></thead><tbody id="xmBody"></tbody></table></div>
+      <div id="xmCount" style="font-size:9px;color:#888;margin-top:5px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ AGENT MASTER ════ -->
+<div id="tab-am" class="tab-content">
+  <div class="card">
+    <div class="card-head h-teal">👤 AGENT MASTER — 32 Fields
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sync-sm" onclick="pullSheet('agents')">⬇️ Pull</button>
+        <button class="btn btn-white" style="font-size:10px;padding:3px 9px;" onclick="openAM()">+ Add Agent</button>
+      </div>
+    </div>
+    <div class="card-body" style="padding:10px 12px;">
+      <div class="sbar">
+        <input type="text" id="am_q" placeholder="🔍 Search name, agency, city, IATA, GST..." oninput="renderAM()">
+        <select id="am_fc" onchange="renderAM()" style="min-width:110px;"><option value="">All Cities</option></select>
+        <select id="am_fa" onchange="renderAM()" style="min-width:105px;"><option value="">All Access</option><option>Agent</option><option>Manager</option><option>Admin</option></select>
+        <select id="am_fac" onchange="renderAM()" style="min-width:90px;"><option value="">All Status</option><option value="Yes">Active</option><option value="No">Inactive</option></select>
+      </div>
+      <div style="overflow-x:auto;"><table class="mtable" id="amTable" style="min-width:1800px;"><thead id="amHead"></thead><tbody id="amBody"></tbody></table></div>
+      <div id="amCount" style="font-size:9px;color:#888;margin-top:5px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ FOLLOW-UPS ════ -->
+<div id="tab-fu" class="tab-content">
+  <div class="card">
+    <div class="card-head h-amber">📞 FOLLOW-UPS</div>
+    <div class="card-body" style="padding:0;">
+      <table class="mtable"><thead><tr style="background:var(--amber);"><th>ID</th><th>Ticket</th><th>Date</th><th>Status</th><th>Notes</th><th>Next F/U</th><th>Done</th></tr></thead>
+      <tbody id="fuTbody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+</div></div><!-- /main /shell -->
+
+<!-- ══════════════════════════════════════════════════
+  HOTEL MASTER MODAL — 39 fields
+══════════════════════════════════════════════════ -->
+<div class="moverlay" id="hm-modal">
+  <div class="modal">
+    <h3 id="hmTitle">🏨 Add Hotel Contract</h3><input type="hidden" id="hm_eid">
+    <div class="glabel">🏨 Hotel Identity</div>
+    <div class="g g4">
+      <div class="field" style="grid-column:span 2;"><label>Hotel Name *</label><input type="text" id="hm_name"></div>
+      <div class="field"><label>City *</label><div class="sd"><input type="text" id="hm_city_s" placeholder="Search city..." oninput="cityDD('hm_city_s','hm_city_d','hm_city_v')" onblur="hd('hm_city_d')" onfocus="cityDD('hm_city_s','hm_city_d','hm_city_v')"><div class="dlist" id="hm_city_d"></div></div><input type="hidden" id="hm_city_v"></div>
+      <div class="field"><label>Country</label><input type="text" id="hm_country" value="Thailand"></div>
+      <div class="field"><label>Hotel Category</label><select id="hm_cat"><option>3★</option><option>4★</option><option>5★</option><option>Boutique</option><option>Luxury</option><option>Heritage</option><option>Resort</option><option>Budget</option></select></div>
+      <div class="field"><label>Market Type</label><select id="hm_market"><option>FIT</option><option>GIT</option><option>Corporate</option><option>Government</option><option>Crew</option><option>Online</option><option>Wholesale</option></select></div>
+      <div class="field"><label>Pax Type</label><select id="hm_pax"><option>Adult</option><option>Child</option><option>Infant</option><option>Senior</option><option>All</option></select></div>
+      <div class="field"><label>Tariff Type</label><select id="hm_tariff"><option>Published</option><option>Net</option><option>Confidential</option><option>Allotment</option><option>Dynamic</option><option>Spot Rate</option></select></div>
+    </div>
+    <div class="glabel">🛏️ Room Details</div>
+    <div class="g g4">
+      <div class="field"><label>Season Type</label><select id="hm_season"><option>Peak</option><option>High</option><option>Low</option><option>Shoulder</option><option>Super Peak</option><option>Blackout</option><option>All Year</option></select></div>
+      <div class="field"><label>Room Category</label><input type="text" id="hm_rcat" placeholder="Deluxe / Superior..."></div>
+      <div class="field"><label>Room View</label><input type="text" id="hm_view" placeholder="City / Sea / Pool..."></div>
+      <div class="field"><label>Bed Type</label><select id="hm_bed"><option>King</option><option>Queen</option><option>Twin</option><option>Double</option><option>Bunk</option><option>Sofa Bed</option><option>Murphy</option></select></div>
+      <div class="field"><label>Meal Plan</label><select id="hm_meal"><option value="RO">RO — Room Only</option><option value="EP">EP — European Plan</option><option value="CP">CP — Breakfast</option><option value="MAP">MAP — Half Board</option><option value="AP">AP — Full Board</option><option value="AI">AI — All Inclusive</option></select></div>
+    </div>
+    <div class="glabel">📅 Validity</div>
+    <div class="g g3">
+      <div class="field"><label>From Validity</label><input type="date" id="hm_from"></div>
+      <div class="field"><label>To Validity</label><input type="date" id="hm_to"></div>
+      <div class="field"><label>Last Booking Date</label><input type="date" id="hm_lbk"></div>
+    </div>
+    <div class="glabel">💰 Rates</div>
+    <div class="g g4">
+      <div class="field"><label>Currency</label><select id="hm_cur"><option>THB</option><option>USD</option><option>EUR</option><option>SGD</option><option>AED</option><option>INR</option><option>MYR</option></select></div>
+      <div class="field"><label>Single Rate</label><input type="number" id="hm_sgl" value="0"></div>
+      <div class="field"><label>Double Rate</label><input type="number" id="hm_dbl" value="0"></div>
+      <div class="field"><label>Triple Rate</label><input type="number" id="hm_triple" value="0"></div>
+      <div class="field"><label>Quad Rate</label><input type="number" id="hm_quad" value="0"></div>
+      <div class="field"><label>Extra Bed Adult</label><input type="number" id="hm_exba" value="0"></div>
+      <div class="field"><label>Extra Bed Child</label><input type="number" id="hm_exbc" value="0"></div>
+      <div class="field"><label>Child Without Bed</label><input type="number" id="hm_cwb" value="0"></div>
+    </div>
+    <div class="glabel">🍽️ Meal Rates (per person)</div>
+    <div class="g g4">
+      <div class="field"><label>Breakfast Adult</label><input type="number" id="hm_bfa" value="0"></div>
+      <div class="field"><label>Breakfast Child</label><input type="number" id="hm_bfc" value="0"></div>
+      <div class="field"><label>Lunch Adult</label><input type="number" id="hm_la" value="0"></div>
+      <div class="field"><label>Lunch Child</label><input type="number" id="hm_lc" value="0"></div>
+      <div class="field"><label>Dinner Adult</label><input type="number" id="hm_da" value="0"></div>
+      <div class="field"><label>Dinner Child</label><input type="number" id="hm_dc" value="0"></div>
+    </div>
+    <div class="glabel">⏰ Operations & Policies</div>
+    <div class="g g4">
+      <div class="field"><label>Check-In Time</label><input type="text" id="hm_cin" value="14:00"></div>
+      <div class="field"><label>Check-Out Time</label><input type="text" id="hm_cout" value="12:00"></div>
+      <div class="field"><label>Free Sale / On Req.</label><select id="hm_fs"><option>Free Sale</option><option>On Request</option><option>Stop Sale</option></select></div>
+      <div class="field"><label>Taxes Included</label><select id="hm_tax"><option>No</option><option>Yes</option></select></div>
+      <div class="field" style="grid-column:span 2;"><label>Cancellation Policy</label><input type="text" id="hm_cancel" placeholder="Non-refundable within 3 days..."></div>
+      <div class="field" style="grid-column:span 2;"><label>No-Show Policy</label><input type="text" id="hm_noshow" placeholder="1 night charge..."></div>
+    </div>
+    <div class="glabel">📁 Contract & Supplier</div>
+    <div class="g g4">
+      <div class="field" style="grid-column:span 2;"><label>Supplier Name</label><input type="text" id="hm_supplier" placeholder="Supplier / Wholesaler"></div>
+      <div class="field"><label>Contract Type</label><select id="hm_ctype"><option>Direct Contract</option><option>Allotment Contract</option><option>GDS Contract</option><option>Spot Rate</option><option>Dynamic Pricing</option></select></div>
+      <div class="field"><label>Remarks</label><input type="text" id="hm_remarks"></div>
+    </div>
+    <div class="mactions">
+      <button class="btn btn-outline" onclick="closeM('hm-modal')">Cancel</button>
+      <button class="btn btn-green" onclick="saveHM()">💾 Save + Sync to Sheet</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+  TOUR MASTER MODAL — 32 fields
+══════════════════════════════════════════════════ -->
+<div class="moverlay" id="tm-modal">
+  <div class="modal">
+    <h3 id="tmTitle">🗺️ Add Tour Contract</h3><input type="hidden" id="tm_eid">
+    <div class="glabel">🗺️ Tour Identity</div>
+    <div class="g g4">
+      <div class="field" style="grid-column:span 2;"><label>Tour Name *</label><input type="text" id="tm_name" placeholder="Full tour name"></div>
+      <div class="field"><label>City *</label><div class="sd"><input type="text" id="tm_city_s" placeholder="Search city..." oninput="cityDD('tm_city_s','tm_city_d','tm_city_v')" onblur="hd('tm_city_d')" onfocus="cityDD('tm_city_s','tm_city_d','tm_city_v')"><div class="dlist" id="tm_city_d"></div></div><input type="hidden" id="tm_city_v"></div>
+      <div class="field"><label>Country</label><input type="text" id="tm_country" value="Thailand"></div>
+      <div class="field"><label>Tour Type</label><select id="tm_type"><option>Tour</option><option>Activity</option><option>Excursion</option><option>Sightseeing</option><option>Adventure</option><option>Cultural</option><option>Nature</option><option>Cruise</option></select></div>
+      <div class="field"><label>Sub-Type</label><input type="text" id="tm_subtype" placeholder="Island / Temple / Safari..."></div>
+      <div class="field"><label>Duration (Hrs)</label><input type="number" id="tm_dur" value="4" min="0.5" step="0.5"></div>
+      <div class="field"><label>Difficulty Level</label><select id="tm_diff"><option>Easy</option><option>Moderate</option><option>Challenging</option><option>All Levels</option></select></div>
+    </div>
+    <div class="glabel">📅 Validity & Season</div>
+    <div class="g g4">
+      <div class="field"><label>Season Type</label><select id="tm_season"><option>All Year</option><option>Peak</option><option>High</option><option>Low</option><option>Shoulder</option></select></div>
+      <div class="field"><label>From Validity</label><input type="date" id="tm_from"></div>
+      <div class="field"><label>To Validity</label><input type="date" id="tm_to"></div>
+      <div class="field"><label>Last Booking Date</label><input type="date" id="tm_lbk"></div>
+      <div class="field"><label>Min Pax</label><input type="number" id="tm_minpax" value="1" min="1"></div>
+      <div class="field"><label>Max Pax</label><input type="number" id="tm_maxpax" value="50"></div>
+      <div class="field"><label>Free Sale / On Req.</label><select id="tm_fs"><option>Free Sale</option><option>On Request</option><option>Stop Sale</option></select></div>
+      <div class="field"><label>Guide Language</label><input type="text" id="tm_lang" placeholder="English, Thai..."></div>
+    </div>
+    <div class="glabel">💰 Rates & Currency</div>
+    <div class="g g4">
+      <div class="field"><label>Currency</label><select id="tm_cur"><option>THB</option><option>USD</option><option>EUR</option><option>SGD</option><option>AED</option><option>INR</option></select></div>
+      <div class="field"><label>Adult Rate</label><input type="number" id="tm_adult" value="0"></div>
+      <div class="field"><label>Child Rate</label><input type="number" id="tm_child" value="0"></div>
+      <div class="field"><label>Infant Rate</label><input type="number" id="tm_infant" value="0"></div>
+      <div class="field"><label>Senior Rate</label><input type="number" id="tm_senior" value="0"></div>
+      <div class="field"><label>Group Rate (10+ pax)</label><input type="number" id="tm_group" value="0"></div>
+    </div>
+    <div class="glabel">🎒 Inclusions & Operations</div>
+    <div class="g g4">
+      <div class="field"><label>Pickup Included</label><select id="tm_pickup"><option>Yes</option><option>No</option></select></div>
+      <div class="field"><label>Pickup Point</label><input type="text" id="tm_pickpt" placeholder="Hotel Lobby / Meeting Point..."></div>
+      <div class="field"><label>Drop Included</label><select id="tm_drop"><option>Yes</option><option>No</option></select></div>
+      <div class="field"><label>Meal Included</label><select id="tm_mealinc"><option>No</option><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>All Meals</option></select></div>
+      <div class="field"><label>Entry Fees Included</label><select id="tm_entry"><option>Yes</option><option>No</option></select></div>
+      <div class="field"><label>Insurance Required</label><select id="tm_insure"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Physical Requirements</label><input type="text" id="tm_physical" placeholder="Swimming ability / None..."></div>
+      <div class="field"><label>What to Bring</label><input type="text" id="tm_bring" placeholder="Sunscreen, Hat, Camera..."></div>
+    </div>
+    <div class="glabel">📋 Policies & Contract</div>
+    <div class="g g4">
+      <div class="field" style="grid-column:span 2;"><label>Cancellation Policy</label><input type="text" id="tm_cancel" placeholder="Non-refundable within 24hrs..."></div>
+      <div class="field" style="grid-column:span 2;"><label>No-Show Policy</label><input type="text" id="tm_noshow" placeholder="Full charge..."></div>
+      <div class="field"><label>Taxes Included</label><select id="tm_tax"><option>Yes</option><option>No</option></select></div>
+      <div class="field" style="grid-column:span 2;"><label>Supplier Name</label><input type="text" id="tm_supplier" placeholder="Local tour operator name"></div>
+      <div class="field"><label>Contract Type</label><select id="tm_ctype"><option>Direct Contract</option><option>Allotment</option><option>Spot Rate</option><option>Commission Based</option></select></div>
+      <div class="field" style="grid-column:span 4;"><label>Remarks / Includes / Excludes</label><input type="text" id="tm_remarks" placeholder="Includes: Speedboat, Snorkel gear. Excludes: Personal expenses..."></div>
+    </div>
+    <div class="mactions">
+      <button class="btn btn-outline" onclick="closeM('tm-modal')">Cancel</button>
+      <button class="btn btn-green" onclick="saveTM()">💾 Save + Sync to Sheet</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+  TRANSFER MASTER MODAL — 30 fields
+══════════════════════════════════════════════════ -->
+<div class="moverlay" id="xm-modal">
+  <div class="modal">
+    <h3 id="xmTitle">🚌 Add Transfer Contract</h3><input type="hidden" id="xm_eid">
+    <div class="glabel">🚌 Transfer Identity</div>
+    <div class="g g4">
+      <div class="field" style="grid-column:span 2;"><label>Transfer Name *</label><input type="text" id="xm_name" placeholder="e.g. BKK Airport → City Hotel"></div>
+      <div class="field"><label>From City *</label><div class="sd"><input type="text" id="xm_fcs" placeholder="From city..." oninput="cityDD('xm_fcs','xm_fcd','xm_fcv')" onblur="hd('xm_fcd')" onfocus="cityDD('xm_fcs','xm_fcd','xm_fcv')"><div class="dlist" id="xm_fcd"></div></div><input type="hidden" id="xm_fcv"></div>
+      <div class="field"><label>To City</label><div class="sd"><input type="text" id="xm_tcs" placeholder="To city (if diff)..." oninput="cityDD('xm_tcs','xm_tcd','xm_tcv')" onblur="hd('xm_tcd')" onfocus="cityDD('xm_tcs','xm_tcd','xm_tcv')"><div class="dlist" id="xm_tcd"></div></div><input type="hidden" id="xm_tcv"></div>
+      <div class="field"><label>Country</label><input type="text" id="xm_country" value="Thailand"></div>
+      <div class="field"><label>Transfer Type</label><select id="xm_type"><option>Airport Transfer</option><option>Inter-city</option><option>Disposal</option><option>Sea Transfer</option><option>Point to Point</option><option>Round Trip</option><option>MICE Transfer</option></select></div>
+      <div class="field"><label>Vehicle Type</label><select id="xm_veh"><option>Seat-in-Coach</option><option>Sedan</option><option>SUV</option><option>Van</option><option>Minibus</option><option>Coach</option><option>Ferry</option><option>Speedboat</option><option>Tuk-Tuk</option></select></div>
+      <div class="field"><label>Pax Capacity</label><input type="number" id="xm_cap" value="4" min="1"></div>
+    </div>
+    <div class="glabel">📅 Validity & Season</div>
+    <div class="g g4">
+      <div class="field"><label>Season Type</label><select id="xm_season"><option>All Year</option><option>Peak</option><option>High</option><option>Low</option><option>Shoulder</option></select></div>
+      <div class="field"><label>From Validity</label><input type="date" id="xm_from"></div>
+      <div class="field"><label>To Validity</label><input type="date" id="xm_to"></div>
+      <div class="field"><label>Free Sale / On Req.</label><select id="xm_fs"><option>Free Sale</option><option>On Request</option><option>Stop Sale</option></select></div>
+    </div>
+    <div class="glabel">💰 Rates</div>
+    <div class="g g4">
+      <div class="field"><label>Currency</label><select id="xm_cur"><option>THB</option><option>USD</option><option>EUR</option><option>SGD</option><option>AED</option><option>INR</option></select></div>
+      <div class="field"><label>Rate per Vehicle</label><input type="number" id="xm_rate" value="0"></div>
+      <div class="field"><label>Rate per Person (SIC)</label><input type="number" id="xm_ratePP" value="0"></div>
+      <div class="field"><label>Night Surcharge %</label><input type="number" id="xm_night" value="0" min="0"></div>
+      <div class="field"><label>Min Vehicles</label><input type="number" id="xm_minv" value="1" min="1"></div>
+      <div class="field"><label>Distance (km)</label><input type="number" id="xm_dist" value="0"></div>
+      <div class="field"><label>Duration (hrs)</label><input type="number" id="xm_durn" value="1" step="0.5"></div>
+      <div class="field"><label>Taxes Included</label><select id="xm_tax"><option>No</option><option>Yes</option></select></div>
+    </div>
+    <div class="glabel">🎒 Services & Operations</div>
+    <div class="g g4">
+      <div class="field"><label>One Way / Return</label><select id="xm_dir"><option>One Way</option><option>Return</option><option>Both</option></select></div>
+      <div class="field"><label>Pickup Included</label><select id="xm_pickupinc"><option>Yes</option><option>No</option></select></div>
+      <div class="field"><label>Drop Included</label><select id="xm_dropinc"><option>Yes</option><option>No</option></select></div>
+      <div class="field"><label>Flight Transfer</label><select id="xm_flight"><option>Yes</option><option>No</option></select></div>
+      <div class="field"><label>Meet & Greet</label><select id="xm_mg"><option>Yes</option><option>No</option></select></div>
+      <div class="field"><label>24/7 Available</label><select id="xm_247"><option>Yes</option><option>No</option></select></div>
+      <div class="field"><label>Child Seat Available</label><select id="xm_cseat"><option>On Request</option><option>Yes</option><option>No</option></select></div>
+      <div class="field"><label>WiFi in Vehicle</label><select id="xm_wifi"><option>No</option><option>Yes</option></select></div>
+    </div>
+    <div class="glabel">📋 Policies & Contract</div>
+    <div class="g g4">
+      <div class="field" style="grid-column:span 2;"><label>Cancellation Policy</label><input type="text" id="xm_cancel" placeholder="Non-refundable within 24hrs..."></div>
+      <div class="field" style="grid-column:span 2;"><label>No-Show Policy</label><input type="text" id="xm_noshow" placeholder="Full charge..."></div>
+      <div class="field" style="grid-column:span 2;"><label>Supplier Name</label><input type="text" id="xm_supplier" placeholder="Transfer company name"></div>
+      <div class="field"><label>Contract Type</label><select id="xm_ctype"><option>Direct Contract</option><option>Allotment</option><option>Spot Rate</option><option>Commission Based</option></select></div>
+      <div class="field"><label>Remarks</label><input type="text" id="xm_remarks"></div>
+    </div>
+    <div class="mactions">
+      <button class="btn btn-outline" onclick="closeM('xm-modal')">Cancel</button>
+      <button class="btn btn-green" onclick="saveXM()">💾 Save + Sync to Sheet</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+  AGENT MASTER MODAL — 32 fields
+══════════════════════════════════════════════════ -->
+<div class="moverlay" id="am-modal">
+  <div class="modal">
+    <h3 id="amTitle">👤 Add Agent</h3><input type="hidden" id="am_eid">
+    <div class="glabel">👤 Agent Identity</div>
+    <div class="g g4">
+      <div class="field"><label>Agent Name *</label><input type="text" id="am_name"></div>
+      <div class="field"><label>Agency Name *</label><input type="text" id="am_agency"></div>
+      <div class="field"><label>Email *</label><input type="email" id="am_email"></div>
+      <div class="field"><label>Phone *</label><input type="text" id="am_phone"></div>
+      <div class="field"><label>WhatsApp</label><input type="text" id="am_wa" placeholder="+91 for WhatsApp"></div>
+      <div class="field"><label>City</label><input type="text" id="am_city"></div>
+      <div class="field"><label>State</label><input type="text" id="am_state"></div>
+      <div class="field"><label>Country</label><input type="text" id="am_country" value="India"></div>
+    </div>
+    <div class="glabel">🏢 Business Details</div>
+    <div class="g g4">
+      <div class="field"><label>Postal Code</label><input type="text" id="am_pin"></div>
+      <div class="field"><label>Website</label><input type="text" id="am_web" placeholder="www.agency.com"></div>
+      <div class="field"><label>IATA No</label><input type="text" id="am_iata"></div>
+      <div class="field"><label>PAN No</label><input type="text" id="am_pan"></div>
+      <div class="field"><label>GST No</label><input type="text" id="am_gst"></div>
+      <div class="field"><label>License No</label><input type="text" id="am_license"></div>
+      <div class="field"><label>Account Manager</label><input type="text" id="am_acmgr" placeholder="Our team member name"></div>
+      <div class="field"><label>Agent Category</label><select id="am_cat"><option>Standard</option><option>Silver</option><option>Gold</option><option>Platinum</option><option>Preferred</option></select></div>
+    </div>
+    <div class="glabel">💰 Financial & Credit</div>
+    <div class="g g4">
+      <div class="field"><label>Credit Limit (₹)</label><input type="number" id="am_credit" value="0"></div>
+      <div class="field"><label>Payment Terms</label><select id="am_terms"><option>Advance</option><option>7 Days Net</option><option>15 Days Net</option><option>30 Days Net</option><option>45 Days Net</option><option>60 Days Net</option></select></div>
+      <div class="field"><label>Currency Pref.</label><select id="am_cur"><option>INR</option><option>USD</option><option>EUR</option><option>AED</option></select></div>
+      <div class="field"><label>Commission % (Inbound)</label><input type="number" id="am_comm" value="0" min="0" step="0.5"></div>
+      <div class="field"><label>Markup % (Outbound)</label><input type="number" id="am_markup" value="0" min="0" step="0.5"></div>
+      <div class="field"><label>Advance Payment %</label><input type="number" id="am_adv" value="100" min="0" max="100"></div>
+    </div>
+    <div class="glabel">🏦 Bank Details</div>
+    <div class="g g4">
+      <div class="field"><label>Bank Name</label><input type="text" id="am_bank"></div>
+      <div class="field"><label>Account Number</label><input type="text" id="am_acno"></div>
+      <div class="field"><label>IFSC Code</label><input type="text" id="am_ifsc"></div>
+      <div class="field"><label>Account Type</label><select id="am_actype"><option>Savings</option><option>Current</option><option>OD</option></select></div>
+    </div>
+    <div class="glabel">⚙️ Access & Status</div>
+    <div class="g g4">
+      <div class="field"><label>Access Level</label><select id="am_access"><option>Agent</option><option>Manager</option><option>Admin</option><option>Super Admin</option><option>View Only</option></select></div>
+      <div class="field"><label>Active</label><select id="am_active"><option>Yes</option><option>No</option></select></div>
+      <div class="field"><label>Preferred Destinations</label><input type="text" id="am_dest" placeholder="Thailand, Bali, Dubai..."></div>
+      <div class="field"><label>Last Login</label><input type="date" id="am_login"></div>
+      <div class="field" style="grid-column:span 4;"><label>Remarks</label><input type="text" id="am_remarks" placeholder="Notes, special instructions..."></div>
+    </div>
+    <div class="mactions">
+      <button class="btn btn-outline" onclick="closeM('am-modal')">Cancel</button>
+      <button class="btn btn-green" onclick="saveAM()">💾 Save + Sync to Sheet</button>
+    </div>
+  </div>
+</div>
+
+<!-- Follow-up Modal -->
+<div class="moverlay" id="fu-modal">
+  <div class="modal modal-sm">
+    <h3>📞 Log Follow-up</h3>
+    <div class="g g2" style="margin-bottom:10px;">
+      <div class="field"><label>Ticket No</label><input type="text" id="fu_ticket"></div>
+      <div class="field"><label>Update Status</label><select id="fu_status"><option>Follow-up</option><option>Hold</option><option>Confirmed</option><option>Cancelled</option></select></div>
+      <div class="field" style="grid-column:span 2;"><label>Notes</label><textarea id="fu_notes" rows="3"></textarea></div>
+      <div class="field"><label>Next Follow-up Date</label><input type="date" id="fu_next"></div>
+      <div class="field"><label>Done</label><select id="fu_done"><option>No</option><option>Yes</option></select></div>
+    </div>
+    <div class="mactions">
+      <button class="btn btn-outline" onclick="closeM('fu-modal')">Cancel</button>
+      <button class="btn btn-green" onclick="saveFU()">Save + Sync</button>
+    </div>
+  </div>
+</div>
+
+<!-- Payment Modal -->
+<div class="moverlay" id="pay-modal">
+  <div class="modal modal-sm">
+    <h3>💰 Mark Payment Received</h3>
+    <div class="g g2" style="margin-bottom:10px;">
+      <div class="field"><label>Ticket No</label><input type="text" id="pay_ticket"></div>
+      <div class="field"><label>Amount ₹</label><input type="number" id="pay_amount"></div>
+      <div class="field"><label>Mode</label><select id="pay_mode"><option>Bank Transfer</option><option>UPI</option><option>Cash</option><option>Card</option><option>Cheque</option></select></div>
+      <div class="field"><label>UTR / Reference</label><input type="text" id="pay_ref"></div>
+      <div class="field"><label>Payment Date</label><input type="date" id="pay_date"></div>
+      <div class="field"><label>Remarks</label><input type="text" id="pay_remarks"></div>
+    </div>
+    <div class="mactions">
+      <button class="btn btn-outline" onclick="closeM('pay-modal')">Cancel</button>
+      <button class="btn btn-green" onclick="savePay()">Mark Payment + Sync</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="moverlay" id="settings-modal">
+  <div class="modal modal-sm">
+    <h3>⚙️ Google Sheets Settings</h3>
+    <div class="field" style="margin-bottom:11px;">
+      <label>Apps Script Web App URL</label>
+      <input type="text" id="settings_url" placeholder="https://script.google.com/macros/s/.../exec">
+      <div class="note">Extensions → Apps Script → Deploy → New Deployment → Web App → Execute as Me → Access: Anyone</div>
+    </div>
+    <div class="field" style="margin-bottom:11px;">
+      <label>Auto-sync Interval</label>
+      <select id="settings_int"><option value="0">Manual only</option><option value="30">Every 30s</option><option value="60">Every 1 min</option><option value="300">Every 5 min</option></select>
+    </div>
+    <div style="background:var(--mist);border-radius:4px;padding:11px;font-size:10px;color:var(--blue);margin-bottom:11px;line-height:1.7;">
+      <strong>Quick Setup:</strong><br>
+      1. sheets.new → Extensions → Apps Script<br>
+      2. Paste Code.gs → Set SHEET_ID → Save<br>
+      3. Deploy → Web App → Execute as Me → Anyone<br>
+      4. Copy URL → Paste above → Connect<br>
+      5. Run <code style="background:#d0e4f5;padding:1px 4px;border-radius:2px;">initAllSheets()</code> once from Apps Script
+    </div>
+    <div class="mactions">
+      <button class="btn btn-outline" onclick="closeM('settings-modal')">Cancel</button>
+      <button class="btn btn-teal" onclick="testConn()">🔌 Test Connection</button>
+      <button class="btn btn-green" onclick="applySettings()">Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// CONFIG
+// ════════════════════════════════════════════════════════
+let API_URL = localStorage.getItem('trx_api') || '';
+let syncQ = [];
+let isConn = false;
+let autoTimer = null;
+
+const CITY_MAP = {
+  Thailand:['Bangkok','Pattaya','Phuket','Chiang Mai','Krabi','Koh Samui','Hua Hin'],
+  UAE:['Dubai','Abu Dhabi','Sharjah'],
+  Singapore:['Singapore City','Sentosa'],
+  Malaysia:['Kuala Lumpur','Penang','Langkawi','Genting Highlands'],
+  Bali:['Kuta','Seminyak','Ubud','Nusa Dua','Sanur'],
+  Vietnam:['Hanoi','Ho Chi Minh City','Da Nang','Hoi An','Ha Long Bay'],
+  Maldives:['Male','North Male Atoll','Ari Atoll'],
+  'Sri Lanka':['Colombo','Kandy','Ella','Galle']
+};
+const ALL_CITIES = Object.values(CITY_MAP).flat();
+
+// ════ LOCAL DB ════
+const DB = {
+  bookings:[], followups:[], payments:[], vouchers:[],
+  agents:[
+    {id:'A001',name:'Rajesh Sharma',agency:'Travel India Pvt Ltd',email:'rajesh@travelindia.com',phone:'+91 98100 11111',wa:'+91 98100 11111',city:'Delhi',state:'Delhi',country:'India',pin:'110001',web:'',iata:'IN1234',pan:'ABCDE1234F',gst:'07ABCDE1234F1Z5',license:'',acmgr:'Sales Team',cat:'Gold',credit:500000,terms:'30 Days Net',cur:'INR',comm:10,markup:0,adv:50,bank:'HDFC Bank',acno:'XXXXXXXX1234',ifsc:'HDFC0001234',actype:'Current',access:'Agent',active:'Yes',dest:'Thailand, Bali',login:'',remarks:'Top agent Delhi'},
+    {id:'A002',name:'Priya Mehta',agency:'Dream Voyage',email:'priya@dreamvoyage.com',phone:'+91 98200 22222',wa:'+91 98200 22222',city:'Mumbai',state:'Maharashtra',country:'India',pin:'400001',web:'www.dreamvoyage.in',iata:'',pan:'FGHIJ5678G',gst:'27FGHIJ5678G1Z3',license:'',acmgr:'Sales Team',cat:'Platinum',credit:750000,terms:'15 Days Net',cur:'INR',comm:12,markup:0,adv:40,bank:'ICICI Bank',acno:'XXXXXXXX5678',ifsc:'ICIC0001234',actype:'Current',access:'Manager',active:'Yes',dest:'Thailand, Singapore, Malaysia',login:'',remarks:''},
+    {id:'A003',name:'Vikram Nair',agency:'Globetrot India',email:'vikram@globetrot.com',phone:'+91 98500 55555',wa:'+91 98500 55555',city:'Chennai',state:'Tamil Nadu',country:'India',pin:'600001',web:'www.globetrot.com',iata:'IN5678',pan:'UVWXY7890J',gst:'33UVWXY7890J1Z7',license:'LICS001',acmgr:'Sales Team',cat:'Preferred',credit:1000000,terms:'45 Days Net',cur:'INR',comm:15,markup:5,adv:30,bank:'Axis Bank',acno:'XXXXXXXX9012',ifsc:'UTIB0001234',actype:'Current',access:'Admin',active:'Yes',dest:'All',login:'',remarks:'Key account — priority service'},
+  ],
+  hotels:[
+    {id:'H001',name:'Centara Grand Midtown',city:'Bangkok',country:'Thailand',category:'5★',market:'FIT',paxType:'Adult',tariff:'Published',season:'Peak',roomCat:'Deluxe',view:'City View',bedType:'King',meal:'CP',from:'2025-01-01',to:'2025-12-31',lastBook:'2025-11-30',currency:'THB',sgl:4200,dbl:5800,triple:7200,quad:8800,exba:1800,exbc:1200,cwb:900,bfA:650,bfC:400,lA:500,lC:300,dA:500,dC:300,checkin:'14:00',checkout:'12:00',freeSale:'Free Sale',cancel:'Non-refundable within 3 days',noShow:'1 night charge',taxes:'No',supplier:'Centara Hotels',contract:'Direct Contract',createdDate:'2025-01-01',remarks:'Peak season pricing'},
+    {id:'H002',name:'Anantara Riverside',city:'Bangkok',country:'Thailand',category:'5★',market:'GIT',paxType:'Adult',tariff:'Net',season:'Peak',roomCat:'River View Suite',view:'River View',bedType:'Twin',meal:'MAP',from:'2025-10-01',to:'2026-03-31',lastBook:'2026-03-15',currency:'THB',sgl:5800,dbl:7200,triple:9000,quad:11000,exba:2200,exbc:1500,cwb:1100,bfA:700,bfC:450,lA:550,lC:350,dA:550,dC:350,checkin:'15:00',checkout:'11:00',freeSale:'On Request',cancel:'Cancel 7 days prior',noShow:'2 nights charge',taxes:'Yes',supplier:'Anantara Hotels',contract:'Allotment Contract',createdDate:'2025-01-01',remarks:'Group min 10 pax'},
+    {id:'H003',name:'Avani Pattaya Resort',city:'Pattaya',country:'Thailand',category:'4★',market:'FIT',paxType:'Adult',tariff:'Published',season:'Low',roomCat:'Standard',view:'Garden View',bedType:'Twin',meal:'RO',from:'2025-01-01',to:'2025-12-31',lastBook:'2025-12-15',currency:'THB',sgl:2200,dbl:3200,triple:4200,quad:5200,exba:1200,exbc:800,cwb:600,bfA:500,bfC:320,lA:400,lC:250,dA:400,dC:250,checkin:'14:00',checkout:'12:00',freeSale:'Free Sale',cancel:'Non-refundable within 2 days',noShow:'1 night charge',taxes:'Yes',supplier:'Minor Hotels',contract:'Direct Contract',createdDate:'2025-01-01',remarks:''},
+    {id:'H004',name:'Le Meridien Phuket',city:'Phuket',country:'Thailand',category:'5★',market:'FIT',paxType:'Adult',tariff:'Published',season:'Peak',roomCat:'Deluxe',view:'Sea View',bedType:'King',meal:'CP',from:'2025-12-01',to:'2026-05-31',lastBook:'2026-05-15',currency:'THB',sgl:4500,dbl:6800,triple:8500,quad:10500,exba:2000,exbc:1400,cwb:1000,bfA:750,bfC:480,lA:600,lC:380,dA:600,dC:380,checkin:'14:00',checkout:'12:00',freeSale:'Free Sale',cancel:'Cancel 5 days prior',noShow:'1 night charge',taxes:'No',supplier:'Marriott International',contract:'GDS Contract',createdDate:'2025-01-01',remarks:''},
+  ],
+  tours:[
+    {id:'T001',name:'Coral Island Tour',city:'Pattaya',country:'Thailand',type:'Tour',subtype:'Island',dur:6,diff:'Easy',season:'All Year',from:'2025-01-01',to:'2025-12-31',lastBook:'2025-12-15',minPax:2,maxPax:50,fs:'Free Sale',lang:'English, Thai',cur:'THB',adult:1800,child:1200,infant:0,senior:1500,group:1600,pickup:'Yes',pickpt:'Hotel Lobby',drop:'Yes',mealInc:'Lunch',entry:'Yes',insure:'No',physical:'None',bring:'Swimwear, Towel',cancel:'Non-refundable within 24hrs',noShow:'Full charge',tax:'Yes',supplier:'Local Tour Op Pattaya',ctype:'Direct Contract',remarks:'Speedboat + Snorkel gear included'},
+    {id:'T002',name:'Pattaya City Tour',city:'Pattaya',country:'Thailand',type:'Sightseeing',subtype:'City',dur:4,diff:'Easy',season:'All Year',from:'2025-01-01',to:'2025-12-31',lastBook:'2025-12-15',minPax:2,maxPax:40,fs:'Free Sale',lang:'English',cur:'THB',adult:1200,child:800,infant:0,senior:1000,group:1000,pickup:'Yes',pickpt:'Hotel Lobby',drop:'Yes',mealInc:'No',entry:'Yes',insure:'No',physical:'None',bring:'Camera',cancel:'Non-refundable within 24hrs',noShow:'Full charge',tax:'Yes',supplier:'Local Tour Op Pattaya',ctype:'Direct Contract',remarks:''},
+    {id:'T003',name:'Bangkok Temple Tour',city:'Bangkok',country:'Thailand',type:'Sightseeing',subtype:'Temple',dur:5,diff:'Easy',season:'All Year',from:'2025-01-01',to:'2025-12-31',lastBook:'2025-12-15',minPax:2,maxPax:30,fs:'Free Sale',lang:'English, Thai',cur:'THB',adult:1200,child:800,infant:0,senior:1000,group:1000,pickup:'Yes',pickpt:'Hotel',drop:'Yes',mealInc:'No',entry:'Yes',insure:'No',physical:'None',bring:'Modest clothing',cancel:'Non-refundable within 24hrs',noShow:'Full charge',tax:'Yes',supplier:'BKK Tours',ctype:'Direct Contract',remarks:'Wat Pho, Grand Palace'},
+    {id:'T004',name:'Phi Phi Island Tour',city:'Phuket',country:'Thailand',type:'Tour',subtype:'Island',dur:10,diff:'Easy',season:'Peak',from:'2025-11-01',to:'2026-04-30',lastBook:'2026-04-15',minPax:4,maxPax:80,fs:'Free Sale',lang:'English',cur:'THB',adult:2400,child:1600,infant:0,senior:2000,group:2200,pickup:'Yes',pickpt:'Pier',drop:'Yes',mealInc:'Lunch',entry:'Yes',insure:'No',physical:'Swimming ability preferred',bring:'Sunscreen, Camera',cancel:'Cancel 48hrs prior',noShow:'Full charge',tax:'Yes',supplier:'Phuket Tours',ctype:'Direct Contract',remarks:'Speedboat, snorkeling'},
+    {id:'T005',name:'Elephant Sanctuary',city:'Chiang Mai',country:'Thailand',type:'Excursion',subtype:'Wildlife',dur:7,diff:'Moderate',season:'All Year',from:'2025-01-01',to:'2025-12-31',lastBook:'2025-12-15',minPax:2,maxPax:20,fs:'On Request',lang:'English, Thai',cur:'THB',adult:3200,child:2000,infant:0,senior:2800,group:2800,pickup:'Yes',pickpt:'Hotel',drop:'Yes',mealInc:'Lunch',entry:'Yes',insure:'Yes',physical:'Moderate walking',bring:'Comfortable shoes, Camera',cancel:'Cancel 72hrs prior',noShow:'Full charge',tax:'Yes',supplier:'Chiang Mai Eco',ctype:'Direct Contract',remarks:'Ethical sanctuary — no riding'},
+  ],
+  transfers:[
+    {id:'X001',name:'BKK Airport → Hotel',fromCity:'Bangkok',toCity:'Bangkok',country:'Thailand',type:'Airport Transfer',vehicle:'Seat-in-Coach',cap:10,season:'All Year',from:'2025-01-01',to:'2025-12-31',fs:'Free Sale',cur:'THB',rateVeh:800,ratePP:0,nightSurch:20,minVeh:1,dist:30,durn:1,tax:'Yes',dir:'One Way',pickupInc:'Yes',dropInc:'Yes',flightXfr:'Yes',mg:'Yes',avail247:'Yes',cseat:'On Request',wifi:'No',cancel:'Non-refundable',noShow:'Full charge',supplier:'BKK Transfers Co.',ctype:'Direct Contract',remarks:''},
+    {id:'X002',name:'Hotel → BKK Airport',fromCity:'Bangkok',toCity:'Bangkok',country:'Thailand',type:'Airport Transfer',vehicle:'Seat-in-Coach',cap:10,season:'All Year',from:'2025-01-01',to:'2025-12-31',fs:'Free Sale',cur:'THB',rateVeh:800,ratePP:0,nightSurch:20,minVeh:1,dist:30,durn:1,tax:'Yes',dir:'One Way',pickupInc:'Yes',dropInc:'Yes',flightXfr:'Yes',mg:'No',avail247:'Yes',cseat:'On Request',wifi:'No',cancel:'Non-refundable',noShow:'Full charge',supplier:'BKK Transfers Co.',ctype:'Direct Contract',remarks:''},
+    {id:'X003',name:'Bangkok → Pattaya Coach',fromCity:'Bangkok',toCity:'Pattaya',country:'Thailand',type:'Inter-city',vehicle:'Coach',cap:40,season:'All Year',from:'2025-01-01',to:'2025-12-31',fs:'Free Sale',cur:'THB',rateVeh:1200,ratePP:0,nightSurch:0,minVeh:1,dist:150,durn:2.5,tax:'Yes',dir:'One Way',pickupInc:'Yes',dropInc:'Yes',flightXfr:'No',mg:'No',avail247:'No',cseat:'No',wifi:'Yes',cancel:'Non-refundable',noShow:'Full charge',supplier:'Greenbus Thailand',ctype:'Direct Contract',remarks:'Departs 08:00'},
+    {id:'X004',name:'Private Sedan (Bangkok)',fromCity:'Bangkok',toCity:'Bangkok',country:'Thailand',type:'Disposal',vehicle:'Sedan',cap:4,season:'All Year',from:'2025-01-01',to:'2025-12-31',fs:'Free Sale',cur:'THB',rateVeh:2200,ratePP:0,nightSurch:25,minVeh:1,dist:0,durn:10,tax:'Yes',dir:'Both',pickupInc:'Yes',dropInc:'Yes',flightXfr:'No',mg:'No',avail247:'Yes',cseat:'On Request',wifi:'No',cancel:'2hrs prior',noShow:'Full charge',supplier:'BKK Cars',ctype:'Direct Contract',remarks:'Full day disposal'},
+    {id:'X005',name:'HKT Airport → Hotel',fromCity:'Phuket',toCity:'Phuket',country:'Thailand',type:'Airport Transfer',vehicle:'Seat-in-Coach',cap:10,season:'All Year',from:'2025-01-01',to:'2026-05-31',fs:'Free Sale',cur:'THB',rateVeh:900,ratePP:0,nightSurch:20,minVeh:1,dist:45,durn:1,tax:'Yes',dir:'One Way',pickupInc:'Yes',dropInc:'Yes',flightXfr:'Yes',mg:'Yes',avail247:'Yes',cseat:'On Request',wifi:'No',cancel:'Non-refundable',noShow:'Full charge',supplier:'Phuket Trans',ctype:'Direct Contract',remarks:''},
+    {id:'X006',name:'Krabi → Phuket Ferry',fromCity:'Krabi',toCity:'Phuket',country:'Thailand',type:'Sea Transfer',vehicle:'Ferry',cap:200,season:'Peak',from:'2025-10-01',to:'2026-05-31',fs:'On Request',cur:'THB',rateVeh:650,ratePP:0,nightSurch:0,minVeh:1,dist:90,durn:3,tax:'Yes',dir:'One Way',pickupInc:'Yes',dropInc:'Yes',flightXfr:'No',mg:'No',avail247:'No',cseat:'No',wifi:'No',cancel:'Cancel 24hrs prior',noShow:'Full charge',supplier:'Andaman Waves',ctype:'Direct Contract',remarks:'Departs 08:30'},
+  ]
+};
+
+let hrc=0,xrc=0,trc=0;
+
+// ════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('createdDate').textContent=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  renderBK();renderFU();renderHM();renderTM();renderXM();renderAM();populateFilters();
+  if(API_URL){document.getElementById('setupBanner').classList.add('gone');document.getElementById('apiUrlInput').value=API_URL;document.getElementById('settings_url').value=API_URL;testConn();}
+  loadQ();
+  setSyncInt(parseInt(localStorage.getItem('trx_int')||'0'));
+});
+
+// ════════════════════════════════════════════════════════
+// GOOGLE SHEETS API
+// ════════════════════════════════════════════════════════
+async function api(method,body,params){
+  if(!API_URL){toast('⚠️ Connect Google Sheet first','err');return null;}
+  setSyncing();
+  try{
+    const url=API_URL+(params?'?'+params:'');
+    const opts={method,headers:{'Content-Type':'application/json'}};
+    if(body)opts.body=JSON.stringify(body);
+    const res=await fetch(url,opts);
+    const json=await res.json();
+    if(!json.ok)throw new Error(json.error||'API error');
+    setOK();return json;
+  }catch(e){setErr();console.error(e);return null;}
+}
+
+async function pushSheet(sheetKey,data){
+  const r=await api('POST',{action:'upsert',sheet:sheetKey,data});
+  if(r){updateSync();return true;}
+  addToQ(sheetKey,data);return false;
+}
+async function delFromSheet(sk,id){const r=await api('POST',{action:'delete',sheet:sk,id});if(r)updateSync();return!!r;}
+
+async function pullSheet(sk){
+  const r=await api('GET',null,'action=read&sheet='+sk);
+  if(!r)return;
+  if(sk==='bookings'&&r.data){DB.bookings=r.data.map(sheetToBK);renderBK();toast('⬇️ Bookings: '+r.data.length,'ok');}
+  if(sk==='hotels'&&r.data){DB.hotels=r.data.map(sheetToHM);renderHM();populateFilters();toast('⬇️ Hotels: '+r.data.length,'ok');}
+  if(sk==='tours'&&r.data){DB.tours=r.data.map(sheetToTM);renderTM();populateFilters();toast('⬇️ Tours: '+r.data.length,'ok');}
+  if(sk==='transfers'&&r.data){DB.transfers=r.data.map(sheetToXM);renderXM();populateFilters();toast('⬇️ Transfers: '+r.data.length,'ok');}
+  if(sk==='agents'&&r.data){DB.agents=r.data.map(sheetToAM);renderAM();toast('⬇️ Agents: '+r.data.length,'ok');}
+}
+
+async function pullAll(){toast('⬇️ Pulling all from Sheet...','sync');await Promise.all(['bookings','hotels','tours','transfers','agents'].map(k=>pullSheet(k)));}
+
+async function syncAll(){
+  if(!API_URL){openM('settings-modal');return;}
+  toast('☁️ Syncing all data...','sync');setSyncing();
+  const rs=await Promise.all([
+    api('POST',{action:'bulkSync',sheet:'bookings',data:DB.bookings.map(bkToSheet)}),
+    api('POST',{action:'bulkSync',sheet:'hotels',data:DB.hotels.map(hmToSheet)}),
+    api('POST',{action:'bulkSync',sheet:'tours',data:DB.tours.map(tmToSheet)}),
+    api('POST',{action:'bulkSync',sheet:'transfers',data:DB.transfers.map(xmToSheet)}),
+    api('POST',{action:'bulkSync',sheet:'agents',data:DB.agents.map(amToSheet)}),
+    api('POST',{action:'bulkSync',sheet:'followups',data:DB.followups.map(fuToSheet)}),
+  ]);
+  if(rs.every(r=>r&&r.ok)){setOK();updateSync();toast('✅ All synced to Google Sheets!','ok');}
+  else{setErr();toast('⚠️ Some sheets failed','err');}
+}
+
+async function testConn(){
+  if(!API_URL){openM('settings-modal');return;}
+  setSyncing();
+  const r=await api('GET',null,'action=ping');
+  if(r){toast('✅ Connected!','ok');setOK();}
+  else toast('❌ Connection failed','err');
+}
+
+// QUEUE
+function addToQ(sk,data){syncQ.push({sk,data,ts:Date.now()});localStorage.setItem('trx_q',JSON.stringify(syncQ));document.getElementById('qbadge').textContent=syncQ.length;document.getElementById('qbadge').classList.add('show');toast('📤 Queued — will sync when connected','inf');}
+function loadQ(){try{syncQ=JSON.parse(localStorage.getItem('trx_q')||'[]');}catch{syncQ=[];}if(syncQ.length){document.getElementById('qbadge').textContent=syncQ.length;document.getElementById('qbadge').classList.add('show');}}
+async function flushQ(){if(!syncQ.length||!API_URL)return;const q=[...syncQ];syncQ=[];localStorage.removeItem('trx_q');document.getElementById('qbadge').classList.remove('show');for(const i of q)await pushSheet(i.sk,i.data);toast('✅ Offline queue synced!','ok');}
+
+// STATUS UI
+function setSyncing(){['sdot','sdot2'].forEach(id=>{const el=document.getElementById(id);if(el)el.className='sdot sync';});document.getElementById('slabel').textContent='Syncing...';}
+function setOK(){isConn=true;['sdot','sdot2'].forEach(id=>{const el=document.getElementById(id);if(el)el.className='sdot ok';});document.getElementById('slabel').textContent='Connected';flushQ();}
+function setErr(){isConn=false;['sdot','sdot2'].forEach(id=>{const el=document.getElementById(id);if(el)el.className='sdot err';});document.getElementById('slabel').textContent='Error';}
+function updateSync(){const t=new Date();document.getElementById('lastSync').textContent='Synced '+t.toLocaleTimeString();}
+function setSyncInt(s){if(autoTimer)clearInterval(autoTimer);if(s>0)autoTimer=setInterval(()=>{if(API_URL)flushQ();},s*1000);}
+
+function connectSheet(){const u=document.getElementById('apiUrlInput').value.trim();if(!u||!u.includes('script.google.com')){toast('❌ Invalid URL','err');return;}API_URL=u;localStorage.setItem('trx_api',u);document.getElementById('settings_url').value=u;document.getElementById('setupBanner').classList.add('gone');testConn();}
+function applySettings(){const u=document.getElementById('settings_url').value.trim();if(u){API_URL=u;localStorage.setItem('trx_api',u);}const i=parseInt(document.getElementById('settings_int').value);localStorage.setItem('trx_int',i);setSyncInt(i);closeM('settings-modal');testConn();}
+
+// ════════════════════════════════════════════════════════
+// DATA MAPPERS — HOTEL
+// ════════════════════════════════════════════════════════
+function hmToSheet(h){return{'Hotel ID':h.id,'Hotel Name':h.name,'City':h.city,'Country':h.country||'','Hotel Category':h.category||'','Market Type':h.market||'','Pax Type':h.paxType||'Adult','Tariff Type':h.tariff||'','Season Type':h.season||'','Room Category':h.roomCat||'','Room View':h.view||'','Bed Type':h.bedType||'','Meal Plan':h.meal||'','From Validity':h.from||'','To Validity':h.to||'','Last Booking Date':h.lastBook||'','Currency':h.currency||'THB','Single Rate':h.sgl||0,'Double Rate':h.dbl||0,'Triple Rate':h.triple||0,'Quad Rate':h.quad||0,'Extra Bed Adult':h.exba||0,'Extra Bed Child':h.exbc||0,'Child Without Bed Rate':h.cwb||0,'Breakfast Adult':h.bfA||0,'Breakfast Child':h.bfC||0,'Lunch Adult':h.lA||0,'Lunch Child':h.lC||0,'Dinner Adult':h.dA||0,'Dinner Child':h.dC||0,'Check-In Time':h.checkin||'','Check-Out Time':h.checkout||'','Free Sale / On Request':h.freeSale||'','Cancellation Policy':h.cancel||'','No-Show Policy':h.noShow||'','Taxes Included':h.taxes||'No','Supplier Name':h.supplier||'','Contract Type':h.contract||'','Created Date':h.createdDate||new Date().toLocaleDateString('en-IN'),'Remarks':h.remarks||''};}
+function sheetToHM(r){return{id:r['Hotel ID'],name:r['Hotel Name'],city:r['City'],country:r['Country'],category:r['Hotel Category'],market:r['Market Type'],paxType:r['Pax Type'],tariff:r['Tariff Type'],season:r['Season Type'],roomCat:r['Room Category'],view:r['Room View'],bedType:r['Bed Type'],meal:r['Meal Plan'],from:r['From Validity'],to:r['To Validity'],lastBook:r['Last Booking Date'],currency:r['Currency'],sgl:+r['Single Rate']||0,dbl:+r['Double Rate']||0,triple:+r['Triple Rate']||0,quad:+r['Quad Rate']||0,exba:+r['Extra Bed Adult']||0,exbc:+r['Extra Bed Child']||0,cwb:+r['Child Without Bed Rate']||0,bfA:+r['Breakfast Adult']||0,bfC:+r['Breakfast Child']||0,lA:+r['Lunch Adult']||0,lC:+r['Lunch Child']||0,dA:+r['Dinner Adult']||0,dC:+r['Dinner Child']||0,checkin:r['Check-In Time'],checkout:r['Check-Out Time'],freeSale:r['Free Sale / On Request'],cancel:r['Cancellation Policy'],noShow:r['No-Show Policy'],taxes:r['Taxes Included'],supplier:r['Supplier Name'],contract:r['Contract Type'],createdDate:r['Created Date'],remarks:r['Remarks']};}
+
+// ════ DATA MAPPERS — TOUR ════
+function tmToSheet(t){return{'Tour ID':t.id,'Tour Name':t.name,'City':t.city,'Country':t.country||'Thailand','Tour Type':t.type||'','Sub-Type':t.subtype||'','Duration (Hrs)':t.dur||0,'Difficulty Level':t.diff||'Easy','Season Type':t.season||'All Year','From Validity':t.from||'','To Validity':t.to||'','Last Booking Date':t.lastBook||'','Min Pax':t.minPax||1,'Max Pax':t.maxPax||50,'Free Sale / On Request':t.fs||'Free Sale','Guide Language':t.lang||'English','Currency':t.cur||'THB','Adult Rate':t.adult||0,'Child Rate':t.child||0,'Infant Rate':t.infant||0,'Senior Rate':t.senior||0,'Group Rate (10+ pax)':t.group||0,'Pickup Included':t.pickup||'Yes','Pickup Point':t.pickpt||'','Drop Included':t.drop||'Yes','Meal Included':t.mealInc||'No','Entry Fees Included':t.entry||'Yes','Insurance Required':t.insure||'No','Physical Requirements':t.physical||'None','What to Bring':t.bring||'','Cancellation Policy':t.cancel||'','No-Show Policy':t.noShow||'','Taxes Included':t.tax||'Yes','Supplier Name':t.supplier||'','Contract Type':t.ctype||'Direct Contract','Created Date':new Date().toLocaleDateString('en-IN'),'Remarks':t.remarks||''};}
+function sheetToTM(r){return{id:r['Tour ID'],name:r['Tour Name'],city:r['City'],country:r['Country'],type:r['Tour Type'],subtype:r['Sub-Type'],dur:+r['Duration (Hrs)']||4,diff:r['Difficulty Level'],season:r['Season Type'],from:r['From Validity'],to:r['To Validity'],lastBook:r['Last Booking Date'],minPax:+r['Min Pax']||1,maxPax:+r['Max Pax']||50,fs:r['Free Sale / On Request'],lang:r['Guide Language'],cur:r['Currency'],adult:+r['Adult Rate']||0,child:+r['Child Rate']||0,infant:+r['Infant Rate']||0,senior:+r['Senior Rate']||0,group:+r['Group Rate (10+ pax)']||0,pickup:r['Pickup Included'],pickpt:r['Pickup Point'],drop:r['Drop Included'],mealInc:r['Meal Included'],entry:r['Entry Fees Included'],insure:r['Insurance Required'],physical:r['Physical Requirements'],bring:r['What to Bring'],cancel:r['Cancellation Policy'],noShow:r['No-Show Policy'],tax:r['Taxes Included'],supplier:r['Supplier Name'],ctype:r['Contract Type'],remarks:r['Remarks']};}
+
+// ════ DATA MAPPERS — TRANSFER ════
+function xmToSheet(x){return{'Transfer ID':x.id,'Transfer Name':x.name,'From City':x.fromCity||x.city||'','To City':x.toCity||x.city||'','Country':x.country||'Thailand','Transfer Type':x.type||'','Vehicle Type':x.vehicle||'','Pax Capacity':x.cap||4,'Season Type':x.season||'All Year','From Validity':x.from||'','To Validity':x.to||'','Free Sale / On Request':x.fs||'Free Sale','Currency':x.cur||'THB','Rate per Vehicle':x.rateVeh||0,'Rate per Person (SIC)':x.ratePP||0,'Night Surcharge %':x.nightSurch||0,'Min Vehicles':x.minVeh||1,'Distance (km)':x.dist||0,'Duration (hrs)':x.durn||1,'Taxes Included':x.tax||'Yes','One Way / Return':x.dir||'One Way','Pickup Included':x.pickupInc||'Yes','Drop Included':x.dropInc||'Yes','Flight Transfer':x.flightXfr||'Yes','Meet & Greet':x.mg||'No','24/7 Available':x.avail247||'Yes','Child Seat Available':x.cseat||'On Request','WiFi in Vehicle':x.wifi||'No','Cancellation Policy':x.cancel||'','No-Show Policy':x.noShow||'','Supplier Name':x.supplier||'','Contract Type':x.ctype||'Direct Contract','Created Date':new Date().toLocaleDateString('en-IN'),'Remarks':x.remarks||''};}
+function sheetToXM(r){return{id:r['Transfer ID'],name:r['Transfer Name'],fromCity:r['From City'],toCity:r['To City'],city:r['From City'],country:r['Country'],type:r['Transfer Type'],vehicle:r['Vehicle Type'],cap:+r['Pax Capacity']||4,season:r['Season Type'],from:r['From Validity'],to:r['To Validity'],fs:r['Free Sale / On Request'],cur:r['Currency'],rateVeh:+r['Rate per Vehicle']||0,ratePP:+r['Rate per Person (SIC)']||0,nightSurch:+r['Night Surcharge %']||0,minVeh:+r['Min Vehicles']||1,dist:+r['Distance (km)']||0,durn:+r['Duration (hrs)']||1,tax:r['Taxes Included'],dir:r['One Way / Return'],pickupInc:r['Pickup Included'],dropInc:r['Drop Included'],flightXfr:r['Flight Transfer'],mg:r['Meet & Greet'],avail247:r['24/7 Available'],cseat:r['Child Seat Available'],wifi:r['WiFi in Vehicle'],cancel:r['Cancellation Policy'],noShow:r['No-Show Policy'],supplier:r['Supplier Name'],ctype:r['Contract Type'],remarks:r['Remarks']};}
+
+// ════ DATA MAPPERS — AGENT ════
+function amToSheet(a){return{'Agent ID':a.id,'Agent Name':a.name,'Agency Name':a.agency||'','Email':a.email||'','Phone':a.phone||'','WhatsApp':a.wa||'','City':a.city||'','State':a.state||'','Country':a.country||'India','Postal Code':a.pin||'','Website':a.web||'','IATA No':a.iata||'','PAN No':a.pan||'','GST No':a.gst||'','License No':a.license||'','Account Manager':a.acmgr||'','Agent Category':a.cat||'Standard','Credit Limit INR':a.credit||0,'Payment Terms':a.terms||'Advance','Currency Preference':a.cur||'INR','Commission %':a.comm||0,'Markup %':a.markup||0,'Advance Payment %':a.adv||100,'Bank Name':a.bank||'','Account Number':a.acno||'','IFSC Code':a.ifsc||'','Account Type':a.actype||'','Access Level':a.access||'Agent','Active':a.active||'Yes','Preferred Destinations':a.dest||'','Last Login':a.login||'','Created Date':new Date().toLocaleDateString('en-IN'),'Remarks':a.remarks||''};}
+function sheetToAM(r){return{id:r['Agent ID'],name:r['Agent Name'],agency:r['Agency Name'],email:r['Email'],phone:r['Phone'],wa:r['WhatsApp'],city:r['City'],state:r['State'],country:r['Country'],pin:r['Postal Code'],web:r['Website'],iata:r['IATA No'],pan:r['PAN No'],gst:r['GST No'],license:r['License No'],acmgr:r['Account Manager'],cat:r['Agent Category'],credit:+r['Credit Limit INR']||0,terms:r['Payment Terms'],cur:r['Currency Preference'],comm:+r['Commission %']||0,markup:+r['Markup %']||0,adv:+r['Advance Payment %']||100,bank:r['Bank Name'],acno:r['Account Number'],ifsc:r['IFSC Code'],actype:r['Account Type'],access:r['Access Level'],active:r['Active'],dest:r['Preferred Destinations'],login:r['Last Login'],remarks:r['Remarks']};}
+
+// ════ DATA MAPPERS — BOOKING, FOLLOWUP ════
+function bkToSheet(b){return{'Ticket No':b.ticketNo,'Client Name':b.clientName,'Client Phone':b.clientPhone||'','Agency Name':b.agencyName||'','Agent Email':b.agentEmail||'','Destination':b.destination||'','Cities':b.cities||'','Travel From':b.travelFrom||'','Travel To':b.travelTo||'','Nights':b.nights||0,'Adults':b.adults||0,'CWB':b.cwb||0,'CNB':b.cnb||0,'Infants':b.infants||0,'Total Pax':b.totalPax||0,'Status':b.status||'','Grand Total INR':b.grandTotal||0,'PP Cost INR':b.ppINR||0,'Payment':b.payment||'No','Voucher':b.voucher||'No','Created Date':b.createdDate||'','Remarks':b.remarks||''};}
+function sheetToBK(r){return{ticketNo:r['Ticket No'],clientName:r['Client Name'],clientPhone:r['Client Phone'],agencyName:r['Agency Name'],agentEmail:r['Agent Email'],destination:r['Destination'],cities:r['Cities'],travelFrom:r['Travel From'],travelTo:r['Travel To'],nights:r['Nights'],adults:r['Adults'],cwb:r['CWB'],cnb:r['CNB'],infants:r['Infants'],totalPax:r['Total Pax'],status:r['Status'],grandTotal:r['Grand Total INR'],ppINR:r['PP Cost INR'],payment:r['Payment'],voucher:r['Voucher'],createdDate:r['Created Date'],remarks:r['Remarks']};}
+function fuToSheet(f){return{'Followup ID':f.id,'Ticket No':f.ticketNo,'Date':f.date,'Status':f.status,'Notes':f.notes||'','Next Followup Date':f.nextDate||'','Done':f.done||'No','Created Date':f.date};}
+
+// ════════════════════════════════════════════════════════
+// MODAL OPEN/CLOSE + FORM POPULATION
+// ════════════════════════════════════════════════════════
+function openM(id){
+  const t=document.getElementById('ticketNo')?.value?.trim();
+  if(id==='fu-modal'&&t)document.getElementById('fu_ticket').value=t;
+  if(id==='pay-modal'){if(t)document.getElementById('pay_ticket').value=t;document.getElementById('pay_date').value=new Date().toISOString().split('T')[0];}
+  document.getElementById(id).classList.add('open');
+}
+function closeM(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.moverlay').forEach(m=>m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');}));
+
+// ── HOTEL MODAL ──
+function openHM(id){
+  document.getElementById('hm_eid').value=id||'';
+  if(id){
+    const h=DB.hotels.find(x=>x.id===id);if(!h)return;
+    document.getElementById('hmTitle').textContent='✏️ Edit Hotel Contract';
+    const fld=(f,v)=>{const el=document.getElementById(f);if(el)el.value=v||'';};
+    fld('hm_name',h.name);fld('hm_city_s',h.city);fld('hm_city_v',h.city);fld('hm_country',h.country);
+    fld('hm_cat',h.category);fld('hm_market',h.market);fld('hm_pax',h.paxType);fld('hm_tariff',h.tariff);
+    fld('hm_season',h.season);fld('hm_rcat',h.roomCat);fld('hm_view',h.view);fld('hm_bed',h.bedType);fld('hm_meal',h.meal);
+    fld('hm_from',h.from);fld('hm_to',h.to);fld('hm_lbk',h.lastBook);fld('hm_cur',h.currency);
+    fld('hm_sgl',h.sgl);fld('hm_dbl',h.dbl);fld('hm_triple',h.triple);fld('hm_quad',h.quad);
+    fld('hm_exba',h.exba);fld('hm_exbc',h.exbc);fld('hm_cwb',h.cwb);
+    fld('hm_bfa',h.bfA);fld('hm_bfc',h.bfC);fld('hm_la',h.lA);fld('hm_lc',h.lC);fld('hm_da',h.dA);fld('hm_dc',h.dC);
+    fld('hm_cin',h.checkin);fld('hm_cout',h.checkout);fld('hm_fs',h.freeSale);fld('hm_tax',h.taxes);
+    fld('hm_cancel',h.cancel);fld('hm_noshow',h.noShow);fld('hm_supplier',h.supplier);fld('hm_ctype',h.contract);fld('hm_remarks',h.remarks);
+  }else{document.getElementById('hmTitle').textContent='🏨 Add Hotel Contract';}
+  openM('hm-modal');
+}
+async function saveHM(){
+  const nm=document.getElementById('hm_name').value.trim();
+  const city=document.getElementById('hm_city_v').value||document.getElementById('hm_city_s').value;
+  if(!nm){toast('❌ Hotel name required','err');return;}
+  const eid=document.getElementById('hm_eid').value;
+  const h={id:eid||('H'+Date.now()%100000),name:nm,city,country:_v('hm_country'),category:_v('hm_cat'),market:_v('hm_market'),paxType:_v('hm_pax'),tariff:_v('hm_tariff'),season:_v('hm_season'),roomCat:_v('hm_rcat'),view:_v('hm_view'),bedType:_v('hm_bed'),meal:_v('hm_meal'),from:_v('hm_from'),to:_v('hm_to'),lastBook:_v('hm_lbk'),currency:_v('hm_cur'),sgl:+_v('hm_sgl')||0,dbl:+_v('hm_dbl')||0,triple:+_v('hm_triple')||0,quad:+_v('hm_quad')||0,exba:+_v('hm_exba')||0,exbc:+_v('hm_exbc')||0,cwb:+_v('hm_cwb')||0,bfA:+_v('hm_bfa')||0,bfC:+_v('hm_bfc')||0,lA:+_v('hm_la')||0,lC:+_v('hm_lc')||0,dA:+_v('hm_da')||0,dC:+_v('hm_dc')||0,checkin:_v('hm_cin'),checkout:_v('hm_cout'),freeSale:_v('hm_fs'),taxes:_v('hm_tax'),cancel:_v('hm_cancel'),noShow:_v('hm_noshow'),supplier:_v('hm_supplier'),contract:_v('hm_ctype'),createdDate:new Date().toLocaleDateString('en-IN'),remarks:_v('hm_remarks')};
+  upsDB(DB.hotels,h);closeM('hm-modal');renderHM();populateFilters();
+  const ok=await pushSheet('hotels',hmToSheet(h));
+  toast(ok?(eid?'✅ Hotel updated → Sheet synced':'✅ Hotel added → Sheet synced'):'💾 Saved locally','ok');
+}
+async function delHM(id){if(!confirm('Delete this hotel contract?'))return;DB.hotels=DB.hotels.filter(h=>h.id!==id);renderHM();populateFilters();await delFromSheet('hotels',id);toast('🗑 Hotel deleted → Sheet updated','inf');}
+
+// ── TOUR MODAL ──
+function openTM(id){
+  document.getElementById('tm_eid').value=id||'';
+  if(id){
+    const t=DB.tours.find(x=>x.id===id);if(!t)return;
+    document.getElementById('tmTitle').textContent='✏️ Edit Tour Contract';
+    const flds={tm_name:'name',tm_country:'country',tm_type:'type',tm_subtype:'subtype',tm_dur:'dur',tm_diff:'diff',tm_season:'season',tm_from:'from',tm_to:'to',tm_lbk:'lastBook',tm_minpax:'minPax',tm_maxpax:'maxPax',tm_fs:'fs',tm_lang:'lang',tm_cur:'cur',tm_adult:'adult',tm_child:'child',tm_infant:'infant',tm_senior:'senior',tm_group:'group',tm_pickup:'pickup',tm_pickpt:'pickpt',tm_drop:'drop',tm_mealinc:'mealInc',tm_entry:'entry',tm_insure:'insure',tm_physical:'physical',tm_bring:'bring',tm_cancel:'cancel',tm_noshow:'noShow',tm_tax:'tax',tm_supplier:'supplier',tm_ctype:'ctype',tm_remarks:'remarks'};
+    Object.entries(flds).forEach(([f,k])=>{const el=document.getElementById(f);if(el)el.value=t[k]||'';});
+    document.getElementById('tm_city_s').value=t.city;document.getElementById('tm_city_v').value=t.city;
+  }else{document.getElementById('tmTitle').textContent='🗺️ Add Tour Contract';}
+  openM('tm-modal');
+}
+async function saveTM(){
+  const nm=_v('tm_name').trim();const city=_v('tm_city_v')||_v('tm_city_s');
+  if(!nm){toast('❌ Tour name required','err');return;}
+  const eid=_v('tm_eid');
+  const t={id:eid||('T'+Date.now()%100000),name:nm,city,country:_v('tm_country'),type:_v('tm_type'),subtype:_v('tm_subtype'),dur:+_v('tm_dur')||4,diff:_v('tm_diff'),season:_v('tm_season'),from:_v('tm_from'),to:_v('tm_to'),lastBook:_v('tm_lbk'),minPax:+_v('tm_minpax')||1,maxPax:+_v('tm_maxpax')||50,fs:_v('tm_fs'),lang:_v('tm_lang'),cur:_v('tm_cur'),adult:+_v('tm_adult')||0,child:+_v('tm_child')||0,infant:+_v('tm_infant')||0,senior:+_v('tm_senior')||0,group:+_v('tm_group')||0,pickup:_v('tm_pickup'),pickpt:_v('tm_pickpt'),drop:_v('tm_drop'),mealInc:_v('tm_mealinc'),entry:_v('tm_entry'),insure:_v('tm_insure'),physical:_v('tm_physical'),bring:_v('tm_bring'),cancel:_v('tm_cancel'),noShow:_v('tm_noshow'),tax:_v('tm_tax'),supplier:_v('tm_supplier'),ctype:_v('tm_ctype'),remarks:_v('tm_remarks')};
+  upsDB(DB.tours,t);closeM('tm-modal');renderTM();populateFilters();
+  const ok=await pushSheet('tours',tmToSheet(t));
+  toast(ok?'✅ Tour saved → Sheet synced':'💾 Saved locally','ok');
+}
+async function delTM(id){if(!confirm('Delete this tour?'))return;DB.tours=DB.tours.filter(t=>t.id!==id);renderTM();populateFilters();await delFromSheet('tours',id);toast('🗑 Tour deleted → Sheet updated','inf');}
+
+// ── TRANSFER MODAL ──
+function openXM(id){
+  document.getElementById('xm_eid').value=id||'';
+  if(id){
+    const x=DB.transfers.find(t=>t.id===id);if(!x)return;
+    document.getElementById('xmTitle').textContent='✏️ Edit Transfer Contract';
+    const flds={xm_name:'name',xm_country:'country',xm_type:'type',xm_veh:'vehicle',xm_cap:'cap',xm_season:'season',xm_from:'from',xm_to:'to',xm_fs:'fs',xm_cur:'cur',xm_rate:'rateVeh',xm_ratePP:'ratePP',xm_night:'nightSurch',xm_minv:'minVeh',xm_dist:'dist',xm_durn:'durn',xm_tax:'tax',xm_dir:'dir',xm_pickupinc:'pickupInc',xm_dropinc:'dropInc',xm_flight:'flightXfr',xm_mg:'mg',xm_247:'avail247',xm_cseat:'cseat',xm_wifi:'wifi',xm_cancel:'cancel',xm_noshow:'noShow',xm_supplier:'supplier',xm_ctype:'ctype',xm_remarks:'remarks'};
+    Object.entries(flds).forEach(([f,k])=>{const el=document.getElementById(f);if(el)el.value=x[k]||'';});
+    document.getElementById('xm_fcs').value=x.fromCity||x.city||'';document.getElementById('xm_fcv').value=x.fromCity||x.city||'';
+    document.getElementById('xm_tcs').value=x.toCity||'';document.getElementById('xm_tcv').value=x.toCity||'';
+  }else{document.getElementById('xmTitle').textContent='🚌 Add Transfer Contract';}
+  openM('xm-modal');
+}
+async function saveXM(){
+  const nm=_v('xm_name').trim();const fromCity=_v('xm_fcv')||_v('xm_fcs');
+  if(!nm){toast('❌ Transfer name required','err');return;}
+  const eid=_v('xm_eid');
+  const x={id:eid||('X'+Date.now()%100000),name:nm,fromCity,toCity:_v('xm_tcv')||_v('xm_tcs'),city:fromCity,country:_v('xm_country'),type:_v('xm_type'),vehicle:_v('xm_veh'),cap:+_v('xm_cap')||4,season:_v('xm_season'),from:_v('xm_from'),to:_v('xm_to'),fs:_v('xm_fs'),cur:_v('xm_cur'),rateVeh:+_v('xm_rate')||0,ratePP:+_v('xm_ratePP')||0,nightSurch:+_v('xm_night')||0,minVeh:+_v('xm_minv')||1,dist:+_v('xm_dist')||0,durn:+_v('xm_durn')||1,tax:_v('xm_tax'),dir:_v('xm_dir'),pickupInc:_v('xm_pickupinc'),dropInc:_v('xm_dropinc'),flightXfr:_v('xm_flight'),mg:_v('xm_mg'),avail247:_v('xm_247'),cseat:_v('xm_cseat'),wifi:_v('xm_wifi'),cancel:_v('xm_cancel'),noShow:_v('xm_noshow'),supplier:_v('xm_supplier'),ctype:_v('xm_ctype'),remarks:_v('xm_remarks')};
+  upsDB(DB.transfers,x);closeM('xm-modal');renderXM();populateFilters();
+  const ok=await pushSheet('transfers',xmToSheet(x));
+  toast(ok?'✅ Transfer saved → Sheet synced':'💾 Saved locally','ok');
+}
+async function delXM(id){if(!confirm('Delete this transfer?'))return;DB.transfers=DB.transfers.filter(x=>x.id!==id);renderXM();populateFilters();await delFromSheet('transfers',id);toast('🗑 Transfer deleted','inf');}
+
+// ── AGENT MODAL ──
+function openAM(id){
+  document.getElementById('am_eid').value=id||'';
+  if(id){
+    const a=DB.agents.find(x=>x.id===id);if(!a)return;
+    document.getElementById('amTitle').textContent='✏️ Edit Agent';
+    const flds={am_name:'name',am_agency:'agency',am_email:'email',am_phone:'phone',am_wa:'wa',am_city:'city',am_state:'state',am_country:'country',am_pin:'pin',am_web:'web',am_iata:'iata',am_pan:'pan',am_gst:'gst',am_license:'license',am_acmgr:'acmgr',am_cat:'cat',am_credit:'credit',am_terms:'terms',am_cur:'cur',am_comm:'comm',am_markup:'markup',am_adv:'adv',am_bank:'bank',am_acno:'acno',am_ifsc:'ifsc',am_actype:'actype',am_access:'access',am_active:'active',am_dest:'dest',am_login:'login',am_remarks:'remarks'};
+    Object.entries(flds).forEach(([f,k])=>{const el=document.getElementById(f);if(el)el.value=a[k]||'';});
+  }else{document.getElementById('amTitle').textContent='👤 Add Agent';}
+  openM('am-modal');
+}
+async function saveAM(){
+  const nm=_v('am_name').trim();if(!nm){toast('❌ Agent name required','err');return;}
+  const eid=_v('am_eid');
+  const a={id:eid||('A'+Date.now()%100000),name:nm,agency:_v('am_agency'),email:_v('am_email'),phone:_v('am_phone'),wa:_v('am_wa'),city:_v('am_city'),state:_v('am_state'),country:_v('am_country'),pin:_v('am_pin'),web:_v('am_web'),iata:_v('am_iata'),pan:_v('am_pan'),gst:_v('am_gst'),license:_v('am_license'),acmgr:_v('am_acmgr'),cat:_v('am_cat'),credit:+_v('am_credit')||0,terms:_v('am_terms'),cur:_v('am_cur'),comm:+_v('am_comm')||0,markup:+_v('am_markup')||0,adv:+_v('am_adv')||100,bank:_v('am_bank'),acno:_v('am_acno'),ifsc:_v('am_ifsc'),actype:_v('am_actype'),access:_v('am_access'),active:_v('am_active'),dest:_v('am_dest'),login:_v('am_login'),remarks:_v('am_remarks')};
+  upsDB(DB.agents,a);closeM('am-modal');renderAM();populateFilters();
+  const ok=await pushSheet('agents',amToSheet(a));
+  toast(ok?'✅ Agent saved → Sheet synced':'💾 Saved locally','ok');
+}
+async function delAM(id){if(!confirm('Delete this agent?'))return;DB.agents=DB.agents.filter(a=>a.id!==id);renderAM();populateFilters();await delFromSheet('agents',id);toast('🗑 Agent deleted','inf');}
+
+// ════════════════════════════════════════════════════════
+// RENDER MASTER TABLES
+// ════════════════════════════════════════════════════════
+function populateFilters(){
+  const fillSel=(selId,items)=>{const el=document.getElementById(selId);if(!el)return;const pv=el.value;const cur=[...new Set(items)].sort();el.innerHTML='<option value="">'+el.querySelector('option').textContent+'</option>'+cur.map(c=>`<option value="${c}">${c}</option>`).join('');el.value=pv;};
+  fillSel('hm_fc',DB.hotels.map(h=>h.city));
+  fillSel('tm_fc',DB.tours.map(t=>t.city));
+  fillSel('xm_fc',DB.transfers.map(x=>x.fromCity||x.city));
+  fillSel('am_fc',DB.agents.map(a=>a.city).filter(Boolean));
+}
+
+// ── HOTEL TABLE ──
+const HM_HDRS=['#','ID','Hotel Name','City','Country','Cat','Market','Tariff','Season','Room Cat','View','Bed','Meal','From','To','Last Book','Curr','SGL','DBL','Triple','Quad','ExBed A','ExBed C','CWB','BF Adult','BF Child','Lunch A','Lunch C','Din A','Din C','Check-In','Check-Out','Free Sale','Cancel Policy','No-Show','Taxes','Supplier','Contract','Remarks','Actions'];
+const HM_BG=['#3d5a78','#1E3A5F','#185FA5','#185FA5','#185FA5','#185FA5','#185FA5','#185FA5','#854F0B','#185FA5','#185FA5','#185FA5','#0F6E56','#0F6E56','#0F6E56','#0F6E56','#854F0B','#0F6E56','#0F6E56','#0F6E56','#0F6E56','#854F0B','#854F0B','#854F0B','#534AB7','#534AB7','#534AB7','#534AB7','#534AB7','#534AB7','#0F6E56','#0F6E56','#1E3A5F','#5a3a1a','#5a3a1a','#1E3A5F','#1E3A5F','#1E3A5F','#555','#1E3A5F'];
+function renderHM(){
+  const q=(_v('hm_q')||'').toLowerCase(),fc=_v('hm_fc'),fs=_v('hm_fs')||'',fm=_v('hm_fm')||'',fff=_v('hm_ffs')||'';
+  const rows=DB.hotels.filter(h=>{const txt=(h.name+h.city+h.country+h.season+h.tariff+h.market+h.roomCat+h.supplier+h.freeSale).toLowerCase();return(!q||txt.includes(q))&&(!fc||h.city===fc)&&(!fs||h.season===fs)&&(!fm||h.market===fm)&&(!fff||h.freeSale===fff);});
+  document.getElementById('hmHead').innerHTML=`<tr>${HM_HDRS.map((c,i)=>`<th style="background:${HM_BG[i]||'#1E3A5F'};padding:6px 7px;">${c}</th>`).join('')}</tr>`;
+  const nr='text-align:right;color:var(--teal);font-weight:600;';
+  document.getElementById('hmBody').innerHTML=rows.length?rows.map((h,i)=>`<tr>
+    <td style="color:#999;font-size:9px;">${i+1}</td><td style="color:#999;font-size:9px;">${h.id}</td>
+    <td><strong style="white-space:nowrap;">${h.name}</strong></td><td style="white-space:nowrap;">${h.city}</td><td>${h.country}</td>
+    <td>${h.category}</td><td>${h.market}</td><td>${h.tariff}</td>
+    <td><span class="badge ${h.season==='Peak'?'b-peak':h.season==='Low'?'b-low':'b-high'}">${h.season}</span></td>
+    <td style="white-space:nowrap;">${h.roomCat}</td><td>${h.view}</td><td>${h.bedType}</td><td>${h.meal}</td>
+    <td style="font-size:9px;white-space:nowrap;">${h.from||'—'}</td><td style="font-size:9px;white-space:nowrap;">${h.to||'—'}</td><td style="font-size:9px;white-space:nowrap;">${h.lastBook||'—'}</td>
+    <td>${h.currency}</td>
+    <td style="${nr}">${fmt(h.sgl)}</td><td style="${nr}">${fmt(h.dbl)}</td><td style="${nr}">${fmt(h.triple||0)}</td><td style="${nr}">${fmt(h.quad||0)}</td>
+    <td style="${nr}">${fmt(h.exba)}</td><td style="${nr}">${fmt(h.exbc||0)}</td><td style="${nr}">${fmt(h.cwb)}</td>
+    <td style="${nr}">${fmt(h.bfA||0)}</td><td style="${nr}">${fmt(h.bfC||0)}</td>
+    <td style="${nr}">${fmt(h.lA||0)}</td><td style="${nr}">${fmt(h.lC||0)}</td>
+    <td style="${nr}">${fmt(h.dA||0)}</td><td style="${nr}">${fmt(h.dC||0)}</td>
+    <td style="white-space:nowrap;">${h.checkin}</td><td style="white-space:nowrap;">${h.checkout}</td>
+    <td><span class="badge ${h.freeSale==='Free Sale'?'b-fs':h.freeSale==='Stop Sale'?'b-stop':'b-or'}">${h.freeSale}</span></td>
+    <td style="max-width:120px;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${h.cancel}">${h.cancel}</td>
+    <td style="font-size:9px;white-space:nowrap;">${h.noShow}</td>
+    <td><span class="badge ${h.taxes==='Yes'?'b-yes':'b-no'}">${h.taxes}</span></td>
+    <td style="white-space:nowrap;">${h.supplier}</td><td style="white-space:nowrap;">${h.contract}</td>
+    <td style="font-size:9px;color:#888;max-width:90px;">${h.remarks||'—'}</td>
+    <td style="white-space:nowrap;"><button class="btn btn-edit" onclick="openHM('${h.id}')">✏️</button> <button class="btn btn-del" onclick="delHM('${h.id}')">🗑</button></td>
+  </tr>`).join(''):`<tr><td colspan="${HM_HDRS.length}" style="text-align:center;color:#aaa;padding:24px;">No hotels. Add your first hotel contract.</td></tr>`;
+  document.getElementById('hmCount').textContent=`${rows.length} of ${DB.hotels.length} hotels`;
+}
+
+// ── TOUR TABLE ──
+const TM_HDRS=['#','ID','Tour Name','City','Type','Sub-Type','Dur(h)','Difficulty','Season','From','To','Min','Max','Free Sale','Language','Curr','Adult ฿','Child ฿','Infant ฿','Senior ฿','Group ฿','Pickup','Meal Inc','Entry Inc','Insure','Cancel Policy','No-Show','Taxes','Supplier','Contract','Remarks','Actions'];
+const TM_BG=['#3d5a78','#854F0B','#854F0B','#854F0B','#854F0B','#854F0B','#854F0B','#854F0B','#854F0B','#0F6E56','#0F6E56','#854F0B','#854F0B','#1E3A5F','#854F0B','#854F0B','#0F6E56','#0F6E56','#0F6E56','#0F6E56','#0F6E56','#534AB7','#534AB7','#534AB7','#534AB7','#5a3a1a','#5a3a1a','#1E3A5F','#1E3A5F','#1E3A5F','#555','#854F0B'];
+function renderTM(){
+  const q=(_v('tm_q')||'').toLowerCase(),fc=_v('tm_fc'),ft=_v('tm_ft'),ffs=_v('tm_ffs'),fs=_v('tm_fs');
+  const rows=DB.tours.filter(t=>{const txt=(t.name+t.city+t.type+(t.subtype||'')+(t.supplier||'')+t.lang).toLowerCase();return(!q||txt.includes(q))&&(!fc||t.city===fc)&&(!ft||t.type===ft)&&(!ffs||t.fs===ffs)&&(!fs||t.season===fs);});
+  document.getElementById('tmHead').innerHTML=`<tr>${TM_HDRS.map((c,i)=>`<th style="background:${TM_BG[i]||'#854F0B'};padding:6px 7px;">${c}</th>`).join('')}</tr>`;
+  const nr='text-align:right;color:var(--teal);font-weight:600;';
+  document.getElementById('tmBody').innerHTML=rows.length?rows.map((t,i)=>`<tr>
+    <td style="color:#999;font-size:9px;">${i+1}</td><td style="color:#999;font-size:9px;">${t.id}</td>
+    <td><strong style="white-space:nowrap;">${t.name}</strong></td><td style="white-space:nowrap;">${t.city}</td>
+    <td>${t.type}</td><td>${t.subtype||'—'}</td><td>${t.dur}h</td><td>${t.diff||'—'}</td>
+    <td><span class="badge ${t.season==='Peak'?'b-peak':t.season==='Low'?'b-low':'b-high'}">${t.season||'All Year'}</span></td>
+    <td style="font-size:9px;white-space:nowrap;">${t.from||'—'}</td><td style="font-size:9px;white-space:nowrap;">${t.to||'—'}</td>
+    <td style="text-align:right;">${t.minPax}</td><td style="text-align:right;">${t.maxPax}</td>
+    <td><span class="badge ${t.fs==='Free Sale'?'b-fs':t.fs==='Stop Sale'?'b-stop':'b-or'}">${t.fs||'Free Sale'}</span></td>
+    <td style="font-size:9px;">${t.lang||'—'}</td><td>${t.cur||'THB'}</td>
+    <td style="${nr}">${fmt(t.adult)}</td><td style="${nr}">${fmt(t.child)}</td><td style="${nr}">${fmt(t.infant)}</td>
+    <td style="${nr}">${fmt(t.senior||0)}</td><td style="${nr}">${fmt(t.group||0)}</td>
+    <td><span class="badge ${t.pickup==='Yes'?'b-yes':'b-no'}">${t.pickup}</span></td>
+    <td>${t.mealInc||'—'}</td>
+    <td><span class="badge ${t.entry==='Yes'?'b-yes':'b-no'}">${t.entry||'—'}</span></td>
+    <td><span class="badge ${t.insure==='Yes'?'b-peak':'b-yes'}">${t.insure||'—'}</span></td>
+    <td style="max-width:110px;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${t.cancel}">${t.cancel||'—'}</td>
+    <td style="font-size:9px;white-space:nowrap;">${t.noShow||'—'}</td>
+    <td><span class="badge ${t.tax==='Yes'?'b-yes':'b-no'}">${t.tax||'—'}</span></td>
+    <td style="white-space:nowrap;">${t.supplier||'—'}</td><td style="font-size:9px;">${t.ctype||'—'}</td>
+    <td style="font-size:9px;color:#888;max-width:90px;overflow:hidden;text-overflow:ellipsis;">${t.remarks||'—'}</td>
+    <td style="white-space:nowrap;"><button class="btn btn-edit" onclick="openTM('${t.id}')">✏️</button> <button class="btn btn-del" onclick="delTM('${t.id}')">🗑</button></td>
+  </tr>`).join(''):`<tr><td colspan="${TM_HDRS.length}" style="text-align:center;color:#aaa;padding:24px;">No tours. Add your first tour.</td></tr>`;
+  document.getElementById('tmCount').textContent=`${rows.length} of ${DB.tours.length} tours`;
+}
+
+// ── TRANSFER TABLE ──
+const XM_HDRS=['#','ID','Transfer Name','From City','To City','Type','Vehicle','Cap','Season','Free Sale','Curr','Rate/Veh ฿','Rate/PP ฿','Night Sur%','Dir','Pickup','Drop','Flight','M&G','24/7','WiFi','Dist(km)','Dur(h)','Taxes','Cancel Policy','Supplier','Contract','Remarks','Actions'];
+const XM_BG=['#3d5a78','#534AB7','#534AB7','#534AB7','#534AB7','#534AB7','#534AB7','#534AB7','#534AB7','#1E3A5F','#534AB7','#0F6E56','#0F6E56','#854F0B','#534AB7','#534AB7','#534AB7','#534AB7','#534AB7','#534AB7','#534AB7','#534AB7','#534AB7','#1E3A5F','#5a3a1a','#1E3A5F','#1E3A5F','#555','#534AB7'];
+function renderXM(){
+  const q=(_v('xm_q')||'').toLowerCase(),fc=_v('xm_fc'),ft=_v('xm_ft'),fv=_v('xm_fv');
+  const rows=DB.transfers.filter(x=>{const city=x.fromCity||x.city||'';const txt=(x.name+city+x.type+x.vehicle+(x.supplier||'')).toLowerCase();return(!q||txt.includes(q))&&(!fc||city===fc)&&(!ft||x.type===ft)&&(!fv||x.vehicle===fv);});
+  document.getElementById('xmHead').innerHTML=`<tr>${XM_HDRS.map((c,i)=>`<th style="background:${XM_BG[i]||'#534AB7'};padding:6px 7px;">${c}</th>`).join('')}</tr>`;
+  const nr='text-align:right;color:var(--teal);font-weight:600;';
+  document.getElementById('xmBody').innerHTML=rows.length?rows.map((x,i)=>`<tr>
+    <td style="color:#999;font-size:9px;">${i+1}</td><td style="color:#999;font-size:9px;">${x.id}</td>
+    <td><strong style="white-space:nowrap;">${x.name}</strong></td>
+    <td style="white-space:nowrap;">${x.fromCity||x.city||'—'}</td><td style="white-space:nowrap;">${x.toCity||'—'}</td>
+    <td style="white-space:nowrap;">${x.type}</td><td>${x.vehicle}</td><td style="text-align:right;">${x.cap}</td>
+    <td><span class="badge ${x.season==='Peak'?'b-peak':x.season==='Low'?'b-low':'b-high'}">${x.season||'All Year'}</span></td>
+    <td><span class="badge ${x.fs==='Free Sale'?'b-fs':x.fs==='Stop Sale'?'b-stop':'b-or'}">${x.fs||'Free Sale'}</span></td>
+    <td>${x.cur||'THB'}</td>
+    <td style="${nr}">${fmt(x.rateVeh||0)}</td><td style="${nr}">${fmt(x.ratePP||0)}</td>
+    <td style="text-align:right;">${x.nightSurch||0}%</td>
+    <td>${x.dir||'One Way'}</td>
+    <td><span class="badge ${x.pickupInc==='Yes'?'b-yes':'b-no'}">${x.pickupInc||'—'}</span></td>
+    <td><span class="badge ${x.dropInc==='Yes'?'b-yes':'b-no'}">${x.dropInc||'—'}</span></td>
+    <td><span class="badge ${x.flightXfr==='Yes'?'b-yes':'b-no'}">${x.flightXfr||'—'}</span></td>
+    <td><span class="badge ${x.mg==='Yes'?'b-yes':'b-no'}">${x.mg||'—'}</span></td>
+    <td><span class="badge ${x.avail247==='Yes'?'b-yes':'b-no'}">${x.avail247||'—'}</span></td>
+    <td><span class="badge ${x.wifi==='Yes'?'b-yes':'b-no'}">${x.wifi||'—'}</span></td>
+    <td style="text-align:right;">${x.dist||0}</td><td style="text-align:right;">${x.durn||1}h</td>
+    <td><span class="badge ${x.tax==='Yes'?'b-yes':'b-no'}">${x.tax||'—'}</span></td>
+    <td style="max-width:110px;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${x.cancel||''}">${x.cancel||'—'}</td>
+    <td style="white-space:nowrap;">${x.supplier||'—'}</td><td style="font-size:9px;">${x.ctype||'—'}</td>
+    <td style="font-size:9px;color:#888;">${x.remarks||'—'}</td>
+    <td style="white-space:nowrap;"><button class="btn btn-edit" onclick="openXM('${x.id}')">✏️</button> <button class="btn btn-del" onclick="delXM('${x.id}')">🗑</button></td>
+  </tr>`).join(''):`<tr><td colspan="${XM_HDRS.length}" style="text-align:center;color:#aaa;padding:24px;">No transfers. Add your first transfer.</td></tr>`;
+  document.getElementById('xmCount').textContent=`${rows.length} of ${DB.transfers.length} transfers`;
+}
+
+// ── AGENT TABLE ──
+const AM_HDRS=['#','ID','Name','Agency','Email','Phone','WhatsApp','City','State','Country','IATA','PAN','GST','Category','Access','Credit ₹','Terms','Comm%','Markup%','Adv%','Bank','IFSC','Pref Dest','Active','Acct Mgr','Remarks','Actions'];
+const AM_BG=['#3d5a78','#0F6E56','#0F6E56','#0F6E56','#0F6E56','#0F6E56','#0F6E56','#0F6E56','#0F6E56','#0F6E56','#185FA5','#185FA5','#185FA5','#854F0B','#854F0B','#0F6E56','#0F6E56','#854F0B','#854F0B','#854F0B','#534AB7','#534AB7','#534AB7','#1E3A5F','#1E3A5F','#555','#0F6E56'];
+function renderAM(){
+  const q=(_v('am_q')||'').toLowerCase(),fc=_v('am_fc'),fa=_v('am_fa'),fac=_v('am_fac');
+  const rows=DB.agents.filter(a=>{const txt=(a.name+a.agency+a.email+a.city+(a.iata||'')+(a.gst||'')).toLowerCase();return(!q||txt.includes(q))&&(!fc||a.city===fc)&&(!fa||a.access===fa)&&(!fac||a.active===fac);});
+  document.getElementById('amHead').innerHTML=`<tr>${AM_HDRS.map((c,i)=>`<th style="background:${AM_BG[i]||'#0F6E56'};padding:6px 7px;">${c}</th>`).join('')}</tr>`;
+  const nr='text-align:right;color:var(--teal);font-weight:600;';
+  document.getElementById('amBody').innerHTML=rows.length?rows.map((a,i)=>`<tr>
+    <td style="color:#999;font-size:9px;">${i+1}</td><td style="color:#999;font-size:9px;">${a.id}</td>
+    <td><strong style="white-space:nowrap;">${a.name}</strong></td><td style="white-space:nowrap;">${a.agency}</td>
+    <td style="font-size:9px;">${a.email}</td><td style="white-space:nowrap;">${a.phone}</td>
+    <td style="white-space:nowrap;font-size:9px;">${a.wa||'—'}</td>
+    <td>${a.city}</td><td>${a.state||'—'}</td><td>${a.country||'India'}</td>
+    <td style="font-size:9px;">${a.iata||'—'}</td><td style="font-size:9px;">${a.pan||'—'}</td><td style="font-size:9px;">${a.gst||'—'}</td>
+    <td><span class="badge" style="background:${a.cat==='Platinum'?'#EEEDFE':a.cat==='Gold'?'#FAEEDA':a.cat==='Preferred'?'#E1F5EE':'#F1EFE8'};color:${a.cat==='Platinum'?'#3A35A0':a.cat==='Gold'?'#7A4308':a.cat==='Preferred'?'#0A5A3C':'#5a5030'};">${a.cat||'Standard'}</span></td>
+    <td><span class="badge ${a.access==='Admin'?'b-peak':a.access==='Manager'?'b-quote':'b-confirm'}">${a.access}</span></td>
+    <td style="${nr}">₹${(a.credit||0).toLocaleString('en-IN')}</td>
+    <td style="white-space:nowrap;font-size:9px;">${a.terms}</td>
+    <td style="text-align:right;">${a.comm||0}%</td>
+    <td style="text-align:right;">${a.markup||0}%</td>
+    <td style="text-align:right;">${a.adv||100}%</td>
+    <td style="font-size:9px;">${a.bank||'—'}</td>
+    <td style="font-size:9px;">${a.ifsc||'—'}</td>
+    <td style="font-size:9px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.dest||'—'}</td>
+    <td><span class="badge ${a.active==='Yes'?'b-yes':'b-no'}">${a.active}</span></td>
+    <td style="font-size:9px;">${a.acmgr||'—'}</td>
+    <td style="font-size:9px;color:#888;max-width:80px;overflow:hidden;text-overflow:ellipsis;">${a.remarks||'—'}</td>
+    <td style="white-space:nowrap;"><button class="btn btn-edit" onclick="openAM('${a.id}')">✏️</button> <button class="btn btn-del" onclick="delAM('${a.id}')">🗑</button></td>
+  </tr>`).join(''):`<tr><td colspan="${AM_HDRS.length}" style="text-align:center;color:#aaa;padding:24px;">No agents. Add your first agent.</td></tr>`;
+  document.getElementById('amCount').textContent=`${rows.length} of ${DB.agents.length} agents`;
+}
+
+// ════════════════════════════════════════════════════════
+// BOOKING ENTRY
+// ════════════════════════════════════════════════════════
+function showTab(n){document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));document.getElementById('tab-'+n)?.classList.add('active');}
+function sa(id){document.querySelectorAll('.sitem').forEach(i=>i.classList.remove('on'));document.getElementById(id)?.classList.add('on');}
+
+function cityDD(inp,drop,hid){
+  const q=_v(inp).toLowerCase();
+  const d=document.getElementById(drop);
+  const res=ALL_CITIES.filter(c=>!q||c.toLowerCase().includes(q));
+  d.innerHTML=res.map(c=>`<div class="ditem" onmousedown="selCity('${inp}','${drop}','${hid}','${c}')">${c}</div>`).join('');
+  d.classList.add('open');
+}
+function selCity(inp,drop,hid,city){document.getElementById(inp).value=city;document.getElementById(hid).value=city;document.getElementById(drop).classList.remove('open');}
+function hd(id){setTimeout(()=>document.getElementById(id)?.classList.remove('open'),180);}
+
+function searchAgent(q){
+  const d=document.getElementById('agentDrop');
+  const res=DB.agents.filter(a=>(a.name+a.agency+a.city).toLowerCase().includes(q.toLowerCase())||!q);
+  d.innerHTML=res.length?res.map(a=>`<div class="ditem" onmousedown="selAgent('${a.id}')">${a.name}<span class="sub">${a.agency} — ${a.city}</span></div>`).join(''):'<div class="ditem" style="color:#aaa;">No agents</div>';
+  d.classList.add('open');
+}
+function selAgent(id){const a=DB.agents.find(x=>x.id===id);if(!a)return;document.getElementById('agentSearch').value=a.name;document.getElementById('agentId').value=id;document.getElementById('agentEmail').value=a.email;document.getElementById('agencyName').value=a.agency;document.getElementById('agentDrop').classList.remove('open');}
+
+function updateCities(){
+  const c=document.getElementById('destCountry').value;
+  const box=document.getElementById('cityBoxes');
+  const cities=CITY_MAP[c]||[];
+  if(!cities.length){box.innerHTML='<span style="color:#aaa;">Select country</span>';return;}
+  box.innerHTML=cities.map(c=>`<label style="display:inline-flex;align-items:center;gap:3px;margin:2px 5px 2px 0;font-size:10px;cursor:pointer;"><input type="checkbox" value="${c}" onchange="refreshRC()" style="width:10px;height:10px;"> ${c}</label>`).join('');
+  refreshRC();
+}
+function getSelCities(){return Array.from(document.querySelectorAll('#cityBoxes input:checked')).map(cb=>cb.value);}
+function refreshRC(){
+  const cities=getSelCities();
+  const opts='<option value="">City</option>'+cities.map(c=>`<option value="${c}">${c}</option>`).join('');
+  for(let i=0;i<hrc;i++){const s=document.getElementById(`hr_c_${i}`);if(s){const v=s.value;s.innerHTML=opts;s.value=v;}}
+  for(let i=0;i<xrc;i++){const s=document.getElementById(`xr_c_${i}`);if(s){const v=s.value;s.innerHTML=opts;s.value=v;}}
+  for(let i=0;i<trc;i++){const s=document.getElementById(`tr_c_${i}`);if(s){const v=s.value;s.innerHTML=opts;s.value=v;}}
+}
+
+function calcN(){
+  const f=_v('travelFrom'),t=_v('travelTo');
+  if(f&&t){const d=Math.round((new Date(t)-new Date(f))/86400000);const n=d>0?d+1:0;document.getElementById('nightsDisplay').textContent=n>0?n+(n===1?' night':' nights'):'—';window._nights=n;}
+  else{document.getElementById('nightsDisplay').textContent='—';window._nights=0;}
+  autoCalc();
+}
+
+// ── HOTEL ROWS ──
+function addHR(){
+  const i=hrc++;
+  const cities=getSelCities();
+  const opts='<option value="">City</option>'+cities.map(c=>`<option value="${c}">${c}</option>`).join('');
+  const tr=document.createElement('tr');tr.id=`hr_${i}`;
+  tr.innerHTML=`<td style="color:#999;font-size:9px;">${i+1}</td>
+  <td><select id="hr_c_${i}" onchange="fhc(${i})" style="font-size:10px;padding:3px;border:1px solid var(--line);border-radius:3px;width:80px;">${opts}</select></td>
+  <td><div class="sd"><input type="text" id="hr_hs_${i}" placeholder="Search hotel..." oninput="sH(this.value,${i})" onblur="hd('hr_hd_${i}')" onfocus="sH(this.value,${i})" style="font-size:10px;padding:3px;border:1px solid var(--line);border-radius:3px;width:140px;"><div class="dlist" id="hr_hd_${i}"></div></div><input type="hidden" id="hr_hid_${i}"></td>
+  <td><span class="ac" id="hr_s_${i}">—</span></td><td><span class="ac" id="hr_rc_${i}">—</span></td><td><span class="ac" id="hr_m_${i}">—</span></td>
+  <td><input type="number" id="hr_n_${i}" value="1" min="1" oninput="calcHR(${i})" style="font-size:10px;padding:3px;border:1px solid var(--line);border-radius:3px;width:42px;"></td>
+  <td><span class="ac" id="hr_dbl_${i}">0</span></td><td><span class="ac" id="hr_sgl_${i}">0</span></td>
+  <td><span class="ac" id="hr_tri_${i}">0</span></td><td><span class="ac" id="hr_eb_${i}">0</span></td><td><span class="ac" id="hr_cwb_${i}">0</span></td>
+  <td><span class="tc" id="hr_tot_${i}">0</span></td>
+  <td><button onclick="delRow('hr_${i}')" style="background:#fee;border:1px solid #f88;border-radius:3px;cursor:pointer;font-size:9px;padding:2px 4px;">✕</button></td>`;
+  document.getElementById('hotelRows').appendChild(tr);
+}
+function fhc(i){document.getElementById(`hr_hs_${i}`).value='';sH('',i);}
+function sH(q,i){
+  const city=document.getElementById(`hr_c_${i}`)?.value||'';
+  const d=document.getElementById(`hr_hd_${i}`);if(!d)return;
+  const res=DB.hotels.filter(h=>(!city||h.city===city)&&(h.name.toLowerCase().includes(q.toLowerCase())||!q));
+  d.innerHTML=res.length?res.map(h=>`<div class="ditem" onmousedown="selH(${i},'${h.id}')">${h.name}<span class="sub">${h.city} • ${h.season} • ${h.roomCat} • ${h.meal}</span></div>`).join(''):'<div class="ditem" style="color:#aaa;">No hotels</div>';
+  d.classList.add('open');
+}
+function selH(i,hid){
+  const h=DB.hotels.find(x=>x.id===hid);if(!h)return;
+  document.getElementById(`hr_hs_${i}`).value=h.name;document.getElementById(`hr_hid_${i}`).value=hid;document.getElementById(`hr_hd_${i}`).classList.remove('open');
+  document.getElementById(`hr_s_${i}`).textContent=h.season;document.getElementById(`hr_rc_${i}`).textContent=h.roomCat;document.getElementById(`hr_m_${i}`).textContent=h.meal;
+  document.getElementById(`hr_dbl_${i}`).textContent=fmt(h.dbl);document.getElementById(`hr_sgl_${i}`).textContent=fmt(h.sgl);document.getElementById(`hr_tri_${i}`).textContent=fmt(h.triple||0);
+  document.getElementById(`hr_eb_${i}`).textContent=fmt(h.exba);document.getElementById(`hr_cwb_${i}`).textContent=fmt(h.cwb);
+  calcHR(i);
+}
+function calcHR(i){
+  const hid=document.getElementById(`hr_hid_${i}`)?.value;const h=DB.hotels.find(x=>x.id===hid);
+  const n=+_v(`hr_n_${i}`)||1;
+  const dbl=+_v('dblR')||0,sgl=+_v('sglR')||0,tri=+_v('triR')||0,exbA=+_v('exbA')||0,exbC=+_v('exbC')||0,cwbR=+_v('cwbR')||0,adults=+_v('adults')||0;
+  if(!h){document.getElementById(`hr_tot_${i}`).textContent='0';autoCalc();return;}
+  const m=h.meal;
+  const mC=adults*(m==='CP'?h.bfA:m==='MAP'?(h.bfA+h.dA):m==='AP'?(h.bfA+h.lA+h.dA):0);
+  const rC=dbl*h.dbl+sgl*h.sgl+tri*(h.triple||0)+exbA*h.exba+exbC*(h.exbc||0)+cwbR*h.cwb;
+  document.getElementById(`hr_tot_${i}`).textContent=fmt((rC+mC)*n);autoCalc();
+}
+
+// ── TRANSFER ROWS ──
+function addXR(){
+  const i=xrc++;
+  const cities=getSelCities();
+  const opts='<option value="">City</option>'+cities.map(c=>`<option value="${c}">${c}</option>`).join('');
+  const tr=document.createElement('tr');tr.id=`xr_${i}`;
+  tr.innerHTML=`<td style="color:#999;font-size:9px;">${i+1}</td>
+  <td><select id="xr_c_${i}" onchange="fxc(${i})" style="font-size:10px;padding:3px;border:1px solid var(--line);border-radius:3px;width:80px;">${opts}</select></td>
+  <td><div class="sd"><input type="text" id="xr_s_${i}" placeholder="Search transfer..." oninput="sX(this.value,${i})" onblur="hd('xr_d_${i}')" onfocus="sX(this.value,${i})" style="font-size:10px;padding:3px;border:1px solid var(--line);border-radius:3px;width:140px;"><div class="dlist" id="xr_d_${i}"></div></div><input type="hidden" id="xr_xid_${i}"></td>
+  <td><span class="xac" id="xr_t_${i}">—</span></td><td><span class="xac" id="xr_v_${i}">—</span></td>
+  <td><span class="xac" id="xr_r_${i}">0</span></td>
+  <td><input type="number" id="xr_nv_${i}" value="1" min="1" oninput="calcXR(${i})" style="font-size:10px;padding:3px;border:1px solid var(--line);border-radius:3px;width:42px;"></td>
+  <td><input type="number" id="xr_trips_${i}" value="1" min="1" oninput="calcXR(${i})" style="font-size:10px;padding:3px;border:1px solid var(--line);border-radius:3px;width:42px;"></td>
+  <td><span class="tc" id="xr_tot_${i}">0</span></td>
+  <td><button onclick="delRow('xr_${i}')" style="background:#fee;border:1px solid #f88;border-radius:3px;cursor:pointer;font-size:9px;padding:2px 4px;">✕</button></td>`;
+  document.getElementById('xfrRows').appendChild(tr);
+}
+function fxc(i){document.getElementById(`xr_s_${i}`).value='';sX('',i);}
+function sX(q,i){
+  const city=document.getElementById(`xr_c_${i}`)?.value||'';
+  const d=document.getElementById(`xr_d_${i}`);if(!d)return;
+  const res=DB.transfers.filter(x=>{const c=x.fromCity||x.city||'';return(!city||c===city)&&(x.name.toLowerCase().includes(q.toLowerCase())||!q);});
+  d.innerHTML=res.length?res.map(x=>`<div class="ditem" onmousedown="selX(${i},'${x.id}')">${x.name}<span class="sub">${x.type} • ${x.vehicle} • ฿${x.rateVeh}/vehicle</span></div>`).join(''):'<div class="ditem" style="color:#aaa;">No transfers</div>';
+  d.classList.add('open');
+}
+function selX(i,xid){
+  const x=DB.transfers.find(t=>t.id===xid);if(!x)return;
+  document.getElementById(`xr_s_${i}`).value=x.name;document.getElementById(`xr_xid_${i}`).value=xid;document.getElementById(`xr_d_${i}`).classList.remove('open');
+  document.getElementById(`xr_t_${i}`).textContent=x.type;document.getElementById(`xr_v_${i}`).textContent=x.vehicle;document.getElementById(`xr_r_${i}`).textContent=fmt(x.rateVeh||0);
+  calcXR(i);
+}
+function calcXR(i){
+  const xid=document.getElementById(`xr_xid_${i}`)?.value;const x=DB.transfers.find(t=>t.id===xid);
+  const rate=x?x.rateVeh:0;const nv=+document.getElementById(`xr_nv_${i}`)?.value||1;const trips=+document.getElementById(`xr_trips_${i}`)?.value||1;
+  document.getElementById(`xr_tot_${i}`).textContent=fmt(rate*nv*trips);autoCalc();
+}
+
+// ── TOUR ROWS ──
+function addTR(){
+  const i=trc++;
+  const cities=getSelCities();
+  const opts='<option value="">City</option>'+cities.map(c=>`<option value="${c}">${c}</option>`).join('');
+  const adults=+_v('adults')||0,cwb=+_v('cwb')||0,inf=+_v('infants')||0;
+  const tr=document.createElement('tr');tr.id=`tr_${i}`;
+  tr.innerHTML=`<td style="color:#999;font-size:9px;">${i+1}</td>
+  <td><select id="tr_c_${i}" onchange="ftc(${i})" style="font-size:10px;padding:3px;border:1px solid var(--line);border-radius:3px;width:80px;">${opts}</select></td>
+  <td><div class="sd"><input type="text" id="tr_s_${i}" placeholder="Search tour..." oninput="sT(this.value,${i})" onblur="hd('tr_d_${i}')" onfocus="sT(this.value,${i})" style="font-size:10px;padding:3px;border:1px solid var(--line);border-radius:3px;width:140px;"><div class="dlist" id="tr_d_${i}"></div></div><input type="hidden" id="tr_tid_${i}"></td>
+  <td><span class="tac" id="tr_t_${i}">—</span></td>
+  <td><span class="tac" id="tr_ar_${i}">0</span></td><td><span class="tac" id="tr_cr_${i}">0</span></td><td><span class="tac" id="tr_ir_${i}">0</span></td>
+  <td><input type="number" id="tr_qa_${i}" value="${adults}" min="0" oninput="calcTR(${i})" style="font-size:10px;padding:3px;border:1px solid var(--line);border-radius:3px;width:40px;"></td>
+  <td><input type="number" id="tr_qc_${i}" value="${cwb}" min="0" oninput="calcTR(${i})" style="font-size:10px;padding:3px;border:1px solid var(--line);border-radius:3px;width:40px;"></td>
+  <td><input type="number" id="tr_qi_${i}" value="${inf}" min="0" oninput="calcTR(${i})" style="font-size:10px;padding:3px;border:1px solid var(--line);border-radius:3px;width:40px;"></td>
+  <td><span class="tc" id="tr_tot_${i}">0</span></td>
+  <td><button onclick="delRow('tr_${i}')" style="background:#fee;border:1px solid #f88;border-radius:3px;cursor:pointer;font-size:9px;padding:2px 4px;">✕</button></td>`;
+  document.getElementById('tourRows').appendChild(tr);
+}
+function ftc(i){document.getElementById(`tr_s_${i}`).value='';sT('',i);}
+function sT(q,i){
+  const city=document.getElementById(`tr_c_${i}`)?.value||'';
+  const d=document.getElementById(`tr_d_${i}`);if(!d)return;
+  const res=DB.tours.filter(t=>(!city||t.city===city)&&(t.name.toLowerCase().includes(q.toLowerCase())||!q));
+  d.innerHTML=res.length?res.map(t=>`<div class="ditem" onmousedown="selT(${i},'${t.id}')">${t.name}<span class="sub">${t.type} • ฿${t.adult}/adult • ${t.dur}h</span></div>`).join(''):'<div class="ditem" style="color:#aaa;">No tours</div>';
+  d.classList.add('open');
+}
+function selT(i,tid){
+  const t=DB.tours.find(x=>x.id===tid);if(!t)return;
+  document.getElementById(`tr_s_${i}`).value=t.name;document.getElementById(`tr_tid_${i}`).value=tid;document.getElementById(`tr_d_${i}`).classList.remove('open');
+  document.getElementById(`tr_t_${i}`).textContent=t.type;document.getElementById(`tr_ar_${i}`).textContent=fmt(t.adult);document.getElementById(`tr_cr_${i}`).textContent=fmt(t.child);document.getElementById(`tr_ir_${i}`).textContent=fmt(t.infant);
+  calcTR(i);
+}
+function calcTR(i){
+  const ar=parseFloat(document.getElementById(`tr_ar_${i}`)?.textContent?.replace(/,/g,'')||0);
+  const cr=parseFloat(document.getElementById(`tr_cr_${i}`)?.textContent?.replace(/,/g,'')||0);
+  const ir=parseFloat(document.getElementById(`tr_ir_${i}`)?.textContent?.replace(/,/g,'')||0);
+  const qa=+document.getElementById(`tr_qa_${i}`)?.value||0,qc=+document.getElementById(`tr_qc_${i}`)?.value||0,qi=+document.getElementById(`tr_qi_${i}`)?.value||0;
+  document.getElementById(`tr_tot_${i}`).textContent=fmt(ar*qa+cr*qc+ir*qi);autoCalc();
+}
+function delRow(id){document.getElementById(id)?.remove();autoCalc();}
+
+// AUTO CALC
+function autoCalc(){
+  const adults=+_v('adults')||0,cwb=+_v('cwb')||0,cnb=+_v('cnb')||0,infants=+_v('infants')||0;
+  document.getElementById('totalPax').textContent=adults+cwb+cnb+infants;
+  const exRate=+_v('thbInr')||2.35,margin=+_v('margin')||10;
+  let hT=0,xT=0,tT=0;
+  for(let i=0;i<hrc;i++){const el=document.getElementById(`hr_tot_${i}`);if(el)hT+=parseFloat(el.textContent.replace(/,/g,'')||0);}
+  for(let i=0;i<xrc;i++){const el=document.getElementById(`xr_tot_${i}`);if(el)xT+=parseFloat(el.textContent.replace(/,/g,'')||0);}
+  for(let i=0;i<trc;i++){const el=document.getElementById(`tr_tot_${i}`);if(el)tT+=parseFloat(el.textContent.replace(/,/g,'')||0);}
+  const other=+_v('otherCost')||0;
+  const tot=hT+xT+tT+other,totINR=tot*exRate,ppINR=adults>0?totINR/adults:0,saleINR=ppINR*(1+margin/100),grand=saleINR*adults+(cwb+cnb)*saleINR*0.7;
+  document.getElementById('s_h').textContent='฿ '+fmt(hT);document.getElementById('s_x').textContent='฿ '+fmt(xT);document.getElementById('s_t').textContent='฿ '+fmt(tT);document.getElementById('s_o').textContent='฿ '+fmt(other);
+  document.getElementById('s_tot').textContent='฿ '+fmt(tot);document.getElementById('s_inr').textContent='₹ '+fmt(totINR);document.getElementById('s_pp').textContent='₹ '+fmt(ppINR);document.getElementById('s_sale').textContent='₹ '+fmt(saleINR);document.getElementById('s_grand').textContent='₹ '+fmt(grand);
+  document.getElementById('pp_a').textContent=adults>0?fmt(tot/adults):'0';document.getElementById('pp_cwb').textContent=cwb>0?fmt((tot/Math.max(adults,1))*0.75):'0';document.getElementById('pp_cnb').textContent=cnb>0?fmt((tot/Math.max(adults,1))*0.5):'0';
+  document.getElementById('pp_ea').textContent='0';document.getElementById('pp_ec').textContent='0';document.getElementById('pp_inf').textContent='0';
+  window._calc={totalTHB:tot,totalINR:totINR,ppINR,saleINR,grandTotal:grand,adults,cwb,cnb,infants};
+}
+
+// SAVE BOOKING
+async function saveBooking(){
+  const tn=_v('ticketNo').trim(),cn=_v('clientName').trim();
+  if(!tn){toast('❌ Ticket No. required','err');return;}
+  if(!cn){toast('❌ Client Name required','err');return;}
+  const calc=window._calc||{};
+  const entry={ticketNo:tn,clientName:cn,clientPhone:_v('clientPhone'),agencyName:_v('agencyName'),agentEmail:_v('agentEmail'),destination:_v('destCountry'),cities:getSelCities().join(', '),travelFrom:_v('travelFrom'),travelTo:_v('travelTo'),nights:window._nights||0,adults:calc.adults||0,cwb:calc.cwb||0,cnb:calc.cnb||0,infants:calc.infants||0,totalPax:(calc.adults||0)+(calc.cwb||0)+(calc.cnb||0)+(calc.infants||0),status:_v('statusField'),grandTotal:calc.grandTotal||0,ppINR:calc.ppINR||0,payment:'No',voucher:'No',createdDate:new Date().toLocaleDateString('en-IN'),remarks:_v('remarks')};
+  upsDB(DB.bookings,entry,'ticketNo');renderBK();
+  const ok=await pushSheet('bookings',bkToSheet(entry));
+  toast(ok?'✅ Saved! '+tn+' | ₹'+fmt(entry.grandTotal)+' → Sheet updated':'💾 Saved locally','ok');
+}
+
+async function saveFU(){
+  const ticket=_v('fu_ticket').trim();if(!ticket){toast('❌ Ticket required','err');return;}
+  const f={id:'FU-'+Date.now(),ticketNo:ticket,date:new Date().toLocaleDateString('en-IN'),status:_v('fu_status'),notes:_v('fu_notes'),nextDate:_v('fu_next'),done:_v('fu_done')};
+  DB.followups.push(f);
+  const idx=DB.bookings.findIndex(b=>b.ticketNo===ticket);if(idx>=0){DB.bookings[idx].status=f.status;await pushSheet('bookings',bkToSheet(DB.bookings[idx]));}
+  renderFU();renderBK();closeM('fu-modal');await pushSheet('followups',fuToSheet(f));toast('✅ Follow-up logged → Sheet synced','ok');
+}
+
+async function savePay(){
+  const ticket=_v('pay_ticket').trim();const amount=parseFloat(_v('pay_amount'));
+  if(!ticket||!amount){toast('❌ Ticket & amount required','err');return;}
+  const p={id:'PAY-'+Date.now(),ticketNo:ticket,date:_v('pay_date')||new Date().toLocaleDateString('en-IN'),amount,mode:_v('pay_mode'),ref:_v('pay_ref')};
+  DB.payments.push(p);
+  const idx=DB.bookings.findIndex(b=>b.ticketNo===ticket);
+  if(idx>=0){DB.bookings[idx].status='Payment Received';DB.bookings[idx].payment='Yes';await pushSheet('bookings',bkToSheet(DB.bookings[idx]));}
+  await api('POST',{action:'upsert',sheet:'payments',data:{'Payment ID':p.id,'Ticket No':p.ticketNo,'Date':p.date,'Amount INR':p.amount,'Mode':p.mode,'Reference':p.ref,'Created Date':p.date}});
+  renderBK();closeM('pay-modal');toast('✅ Payment ₹'+fmt(amount)+' → Sheet synced','ok');
+}
+
+async function genVoucher(){
+  const ticket=_v('ticketNo').trim();if(!ticket){toast('❌ Enter Ticket No.','err');return;}
+  const idx=DB.bookings.findIndex(b=>b.ticketNo===ticket);
+  if(idx>=0&&DB.bookings[idx].payment!=='Yes'){toast('🚫 Payment not confirmed!','err');return;}
+  if(idx>=0){DB.bookings[idx].status='Voucher Issued';DB.bookings[idx].voucher='Yes';await pushSheet('bookings',bkToSheet(DB.bookings[idx]));}
+  await api('POST',{action:'upsert',sheet:'vouchers',data:{'Voucher ID':'VCH-'+ticket,'Ticket No':ticket,'Issue Date':new Date().toLocaleDateString('en-IN'),'Created Date':new Date().toLocaleDateString('en-IN')}});
+  renderBK();toast('🎫 Voucher VCH-'+ticket+' issued → Sheet synced','ok');
+}
+
+// BOOKINGS TABLE
+const SC={'New Enquiry':'b-new','Quote Sent':'b-quote','Amendment':'b-amend','Follow-up':'b-followup','Hold':'b-hold','Confirmed':'b-confirm','Payment Received':'b-payment','Voucher Issued':'b-voucher','Cancelled':'b-cancel'};
+const WFO=['New Enquiry','Quote Sent','Amendment','Follow-up','Hold','Confirmed','Payment Received','Voucher Issued'];
+function renderBK(data){
+  const rows=data||DB.bookings;const tbody=document.getElementById('bkTbody');
+  if(!rows.length){tbody.innerHTML=`<tr><td colspan="9" style="text-align:center;color:#aaa;padding:32px;">No bookings yet.</td></tr>`;return;}
+  tbody.innerHTML=rows.map(b=>`<tr><td><strong>${b.ticketNo}</strong></td><td>${b.clientName}<br><span style="color:#888;font-size:9px;">${b.agencyName||''}</span></td><td>${b.destination||'—'}</td><td style="font-size:9px;">${b.travelFrom||'—'} → ${b.travelTo||'—'}<br><span style="color:#888;">${b.nights||0}N</span></td><td>${b.totalPax||0}</td><td><strong>₹ ${fmt(b.grandTotal||0)}</strong></td><td><span class="badge ${SC[b.status]||''}">${b.status||'New Enquiry'}</span></td><td><span style="font-size:9px;color:${b.payment==='Yes'?'var(--green)':'#aaa'};">${b.payment==='Yes'?'✅ Paid':'⏳'}</span></td><td><button class="btn btn-edit" onclick="loadBK('${b.ticketNo}')">✏️</button></td></tr>`).join('');
+}
+function renderFU(){
+  const tbody=document.getElementById('fuTbody');
+  if(!DB.followups.length){tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;color:#aaa;padding:20px;">No follow-ups yet.</td></tr>`;return;}
+  tbody.innerHTML=DB.followups.map(f=>`<tr><td>${f.id}</td><td>${f.ticketNo}</td><td>${f.date}</td><td><span class="badge ${SC[f.status]||''}">${f.status}</span></td><td>${f.notes}</td><td>${f.nextDate||'—'}</td><td>${f.done}</td></tr>`).join('');
+}
+function filterBK(q){renderBK(DB.bookings.filter(b=>(b.ticketNo+b.clientName+b.destination).toLowerCase().includes(q.toLowerCase())));}
+function filterBKStatus(s){if(!s)renderBK();else renderBK(DB.bookings.filter(b=>b.status===s));}
+function loadBK(tn){const b=DB.bookings.find(x=>x.ticketNo===tn);if(!b)return;['ticketNo','clientName','clientPhone','agencyName','agentEmail','remarks'].forEach(id=>document.getElementById(id).value=b[id]||'');document.getElementById('travelFrom').value=b.travelFrom||'';document.getElementById('travelTo').value=b.travelTo||'';document.getElementById('statusField').value=b.status||'New Enquiry';showTab('entry');sa('si-entry');calcN();updateWF();toast('📋 Booking loaded: '+tn,'inf');}
+function updateWF(){const s=_v('statusField');const idx=WFO.indexOf(s);for(let i=0;i<8;i++){const el=document.getElementById('wf'+i);if(el)el.className='wfs '+(i<idx?'done':i===idx?'on':'');}}
+function clearForm(){['ticketNo','clientName','clientPhone','agencyName','agentSearch','agentEmail','remarks'].forEach(id=>document.getElementById(id).value='');document.getElementById('travelFrom').value='';document.getElementById('travelTo').value='';document.getElementById('destCountry').value='';document.getElementById('cityBoxes').innerHTML='<span style="color:#aaa;">Select country</span>';window._nights=0;window._calc=null;document.getElementById('nightsDisplay').textContent='—';autoCalc();toast('🗑 Form cleared','inf');}
+
+// UTILS
+function upsDB(arr,obj,key='id'){const idx=arr.findIndex(x=>x[key||'id']===obj[key||'id']);if(idx>=0)arr[idx]=obj;else arr.push(obj);}
+function _v(id){const el=document.getElementById(id);return el?el.value:'';}
+function fmt(n){return Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function toast(msg,type='ok'){const el=document.getElementById('toast');el.textContent=msg;el.className='toast '+type+' show';setTimeout(()=>el.classList.remove('show'),4000);}
+</script>
+</body>
+</html>

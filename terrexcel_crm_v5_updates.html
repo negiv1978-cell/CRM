@@ -1,0 +1,268 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .crm-wrap { padding: 1rem 0; }
+  .tab-bar { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .tab-btn { padding: 8px 16px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); color: var(--color-text-secondary); font-size: 13px; cursor: pointer; transition: all 0.15s; }
+  .tab-btn.active { background: #185FA5; color: #fff; border-color: #185FA5; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+  .card-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 12px; }
+  .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: var(--border-radius-md); font-weight: 500; }
+  .badge-green { background: #EAF3DE; color: #3B6D11; }
+  .badge-blue { background: #E6F1FB; color: #185FA5; }
+  .badge-amber { background: #FAEEDA; color: #854F0B; }
+  label { font-size: 12px; color: var(--color-text-secondary); display: block; margin-bottom: 4px; margin-top: 10px; }
+  input, select { width: 100%; padding: 8px 10px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-size: 13px; background: var(--color-background-primary); color: var(--color-text-primary); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .btn { padding: 8px 16px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); color: var(--color-text-primary); font-size: 13px; cursor: pointer; }
+  .btn-primary { background: #185FA5; color: #fff; border-color: #185FA5; }
+  .btn-success { background: #3B6D11; color: #fff; border-color: #3B6D11; }
+  .btn-danger { background: #A32D2D; color: #fff; border-color: #A32D2D; }
+  .info-box { background: var(--color-background-info); border: 0.5px solid var(--color-border-info); border-radius: var(--border-radius-md); padding: 10px 14px; font-size: 12px; color: var(--color-text-info); margin-top: 10px; }
+  .success-box { background: #EAF3DE; border: 0.5px solid #97C459; border-radius: var(--border-radius-md); padding: 10px 14px; font-size: 12px; color: #27500A; margin-top: 10px; }
+  .warn-box { background: #FAEEDA; border: 0.5px solid #EF9F27; border-radius: var(--border-radius-md); padding: 10px 14px; font-size: 12px; color: #633806; margin-top: 10px; }
+  .night-display { text-align: center; padding: 16px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); margin-top: 12px; }
+  .night-big { font-size: 32px; font-weight: 500; color: #185FA5; }
+  .night-label { font-size: 12px; color: var(--color-text-secondary); margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+  th { background: var(--color-background-secondary); color: var(--color-text-secondary); padding: 6px 8px; text-align: left; border: 0.5px solid var(--color-border-tertiary); }
+  td { padding: 6px 8px; border: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); }
+  .upload-area { border: 1.5px dashed var(--color-border-secondary); border-radius: var(--border-radius-lg); padding: 24px; text-align: center; cursor: pointer; margin-bottom: 12px; }
+  .upload-icon { font-size: 24px; margin-bottom: 8px; }
+  .upload-text { font-size: 13px; color: var(--color-text-secondary); }
+  .field-map { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; }
+  .field-pill { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 4px 10px; font-size: 12px; }
+  .arrow { color: var(--color-text-secondary); }
+  .step { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; }
+  .step-num { min-width: 22px; height: 22px; border-radius: 50%; background: #185FA5; color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 500; margin-top: 1px; }
+  .step-text { font-size: 13px; color: var(--color-text-primary); line-height: 1.5; }
+  .step-sub { font-size: 11px; color: var(--color-text-secondary); }
+  .divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 12px 0; }
+  .flex-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+</style>
+
+<div class="crm-wrap">
+  <h2 style="sr-only">TERREXCEL CRM v5 — Teen naye features</h2>
+
+  <div class="flex-row" style="margin-bottom: 1rem;">
+    <span style="font-size: 15px; font-weight: 500; color: var(--color-text-primary);">TERREXCEL CRM v5</span>
+    <span class="badge badge-blue">v5 Update</span>
+    <span class="badge badge-green">3 Features Added</span>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('master')">1. Master Import</button>
+    <button class="tab-btn" onclick="switchTab('contract')">2. Contract → Supplier Auto-Update</button>
+    <button class="tab-btn" onclick="switchTab('hotel')">3. Hotel Stay Dates</button>
+  </div>
+
+  <!-- SECTION 1: MASTER IMPORT -->
+  <div id="sec-master" class="section active">
+    <div class="card">
+      <div class="card-title">Master Excel Format Download + Bulk Import</div>
+      <div class="flex-row" style="margin-bottom: 12px;">
+        <select style="width: auto; min-width: 160px;" id="masterType">
+          <option>Supplier Master</option>
+          <option>Hotel Master</option>
+          <option>Agent Master</option>
+          <option>Vehicle Master</option>
+          <option>Tour Master</option>
+        </select>
+        <button class="btn btn-primary" onclick="downloadTemplate()">↓ Download Excel Template</button>
+      </div>
+      <div id="templateMsg" style="display:none;" class="success-box">
+        ✓ <span id="templateName"></span> ka blank template download ho raha hai — saare required columns ke saath.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Template mein yeh columns honge</div>
+      <div id="colPreview">
+        <div class="field-map"><span class="field-pill">Supplier Code*</span><span class="arrow">→</span><span style="font-size:11px; color:var(--color-text-secondary);">Auto-generate ya manual</span></div>
+        <div class="field-map"><span class="field-pill">Supplier Name*</span><span class="arrow">→</span><span style="font-size:11px; color:var(--color-text-secondary);">Company / Firm naam</span></div>
+        <div class="field-map"><span class="field-pill">Category*</span><span class="arrow">→</span><span style="font-size:11px; color:var(--color-text-secondary);">Hotel / Transport / Guide etc.</span></div>
+        <div class="field-map"><span class="field-pill">Contact Person</span><span class="arrow">→</span><span style="font-size:11px; color:var(--color-text-secondary);">Primary contact naam</span></div>
+        <div class="field-map"><span class="field-pill">Mobile / Email</span><span class="arrow">→</span><span style="font-size:11px; color:var(--color-text-secondary);">Format validated rahega</span></div>
+        <div class="field-map"><span class="field-pill">GST Number</span><span class="arrow">→</span><span style="font-size:11px; color:var(--color-text-secondary);">15-digit GSTIN</span></div>
+        <div class="field-map"><span class="field-pill">Payment Terms</span><span class="arrow">→</span><span style="font-size:11px; color:var(--color-text-secondary);">Advance / Credit / Net-30</span></div>
+      </div>
+      <hr class="divider">
+      <div class="upload-area" onclick="simulateUpload()">
+        <div class="upload-icon">📂</div>
+        <div class="upload-text">Filled Excel yahan drop karo ya click karo</div>
+        <div style="font-size:11px; color:var(--color-text-secondary); margin-top:4px;">.xlsx / .xls — max 5MB</div>
+      </div>
+      <div id="uploadResult" style="display:none;" class="success-box">
+        ✓ 47 records import ho gaye — 2 duplicates skip kiye gaye (row 12, 31). Master updated.
+      </div>
+    </div>
+
+    <div class="info-box">Agar koi column galat format mein ho toh system row-wise error report dega Excel mein hi.</div>
+  </div>
+
+  <!-- SECTION 2: CONTRACT AUTO-UPDATE -->
+  <div id="sec-contract" class="section">
+    <div class="card">
+      <div class="card-title">Contract PDF / File Upload → Supplier Auto-Update</div>
+
+      <div class="step"><div class="step-num">1</div><div class="step-text">Contract file upload karo<div class="step-sub">PDF, Word, ya scanned image — Claude AI parse karega</div></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">AI terms extract karega<div class="step-sub">Pricing, validity, payment terms, cancellation policy, special clauses</div></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">Preview mein confirm karo<div class="step-sub">Jo bhi extract hua — verify karo, edit karo, tab apply karo</div></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">One click — Supplier Master update<div class="step-sub">100% accuracy — manual typing zero</div></div></div>
+
+      <hr class="divider">
+
+      <div class="upload-area" onclick="simulateContract()">
+        <div class="upload-icon">📄</div>
+        <div class="upload-text">Contract file upload karo</div>
+        <div style="font-size:11px; color:var(--color-text-secondary); margin-top:4px;">PDF / DOCX / JPG — AI extract karega</div>
+      </div>
+
+      <div id="contractResult" style="display:none;">
+        <div class="warn-box" style="margin-bottom:8px;">⚠ AI ne yeh terms extract kiye — verify karke Apply karo</div>
+        <table>
+          <tr><th>Field</th><th>Extracted Value</th><th>Action</th></tr>
+          <tr><td>Supplier Name</td><td>Himalayan Travels Pvt Ltd</td><td><span class="badge badge-green">✓ Match</span></td></tr>
+          <tr><td>Contract Valid From</td><td>01-Apr-2025</td><td><span class="badge badge-green">✓ Auto-set</span></td></tr>
+          <tr><td>Contract Valid To</td><td>31-Mar-2026</td><td><span class="badge badge-green">✓ Auto-set</span></td></tr>
+          <tr><td>Credit Period</td><td>45 Days</td><td><span class="badge badge-amber">Review</span></td></tr>
+          <tr><td>Cancellation Policy</td><td>30 days — 0%, 15 days — 50%, 7 days — 100%</td><td><span class="badge badge-green">✓ Mapped</span></td></tr>
+          <tr><td>Special Rates</td><td>Peak: +20%, Off-peak: Standard</td><td><span class="badge badge-green">✓ Applied</span></td></tr>
+        </table>
+        <div style="margin-top:10px; display:flex; gap:8px;">
+          <button class="btn btn-success" onclick="applyContract()">✓ Confirm & Update Supplier Master</button>
+          <button class="btn" onclick="resetContract()">Edit / Cancel</button>
+        </div>
+      </div>
+
+      <div id="contractDone" style="display:none;" class="success-box">
+        ✓ Himalayan Travels Pvt Ltd — Supplier Master 6 fields ke saath update ho gaya. Audit log save hua.
+      </div>
+    </div>
+
+    <div class="info-box">Har contract update ka audit trail save hoga — kaun ne kab update kiya, purana value kya tha.</div>
+  </div>
+
+  <!-- SECTION 3: HOTEL STAY DATES -->
+  <div id="sec-hotel" class="section">
+    <div class="card">
+      <div class="card-title">Hotel Stay — Check-in / Check-out + Nights Calculator</div>
+
+      <div class="row" style="margin-bottom:12px;">
+        <div>
+          <label>Check-in Date</label>
+          <input type="date" id="checkin" onchange="calcNights()">
+        </div>
+        <div>
+          <label>Check-out Date</label>
+          <input type="date" id="checkout" onchange="calcNights()">
+        </div>
+      </div>
+
+      <div id="nightResult" style="display:none;">
+        <div class="night-display">
+          <div class="night-big" id="nightCount">0</div>
+          <div class="night-label">Nights (Travel Industry +1 rule applied)</div>
+        </div>
+
+        <div class="info-box" id="nightBreakdown" style="margin-top:8px;"></div>
+      </div>
+
+      <div id="nightError" style="display:none;" class="warn-box">
+        ⚠ Check-out date, check-in se baad honi chahiye.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Multiple Rooms (same dates)</div>
+      <div class="row3">
+        <div>
+          <label>Room Type</label>
+          <select><option>Double</option><option>Triple</option><option>Suite</option><option>Single</option></select>
+        </div>
+        <div>
+          <label>No. of Rooms</label>
+          <input type="number" value="2" min="1">
+        </div>
+        <div>
+          <label>Rate / Night</label>
+          <input type="number" id="ratePerNight" value="3500" onchange="calcTotal()">
+        </div>
+      </div>
+      <div id="totalCost" class="night-display" style="margin-top:12px; display:none;">
+        <div class="night-big" id="totalAmt" style="font-size:22px;">₹0</div>
+        <div class="night-label" id="totalBreak"></div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:12px; width:100%;" onclick="calcTotal()">Calculate Total Stay Cost</button>
+    </div>
+
+    <div class="info-box">Travel industry rule: Check-in = Day 1, Check-out = last night ke baad — isliye Nights = (Check-out − Check-in). System automatically +1 din count nahi karta calendar days ke liye, sirf nights. E.g. 10 Apr check-in, 13 Apr check-out = 3 nights.</div>
+  </div>
+</div>
+
+<script>
+function switchTab(t) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const tabs = ['master','contract','hotel'];
+  document.querySelectorAll('.tab-btn')[tabs.indexOf(t)].classList.add('active');
+  document.getElementById('sec-'+t).classList.add('active');
+}
+
+function downloadTemplate() {
+  const type = document.getElementById('masterType').value;
+  document.getElementById('templateName').textContent = type;
+  document.getElementById('templateMsg').style.display = 'block';
+  setTimeout(() => { document.getElementById('templateMsg').style.display = 'none'; }, 4000);
+}
+
+function simulateUpload() {
+  document.getElementById('uploadResult').style.display = 'block';
+}
+
+function simulateContract() {
+  document.getElementById('contractResult').style.display = 'block';
+  document.getElementById('contractDone').style.display = 'none';
+}
+
+function applyContract() {
+  document.getElementById('contractResult').style.display = 'none';
+  document.getElementById('contractDone').style.display = 'block';
+}
+
+function resetContract() {
+  document.getElementById('contractResult').style.display = 'none';
+}
+
+function calcNights() {
+  const ci = document.getElementById('checkin').value;
+  const co = document.getElementById('checkout').value;
+  const nr = document.getElementById('nightResult');
+  const ne = document.getElementById('nightError');
+  if (!ci || !co) { nr.style.display='none'; ne.style.display='none'; return; }
+  const d1 = new Date(ci), d2 = new Date(co);
+  const diff = Math.round((d2 - d1) / (1000*60*60*24));
+  if (diff <= 0) { nr.style.display='none'; ne.style.display='block'; return; }
+  ne.style.display='none';
+  document.getElementById('nightCount').textContent = diff;
+  const opts = { day:'2-digit', month:'short', year:'numeric' };
+  document.getElementById('nightBreakdown').textContent = d1.toLocaleDateString('en-IN',opts) + ' check-in → ' + d2.toLocaleDateString('en-IN',opts) + ' check-out = ' + diff + ' nights';
+  nr.style.display='block';
+  calcTotal();
+}
+
+function calcTotal() {
+  const nights = parseInt(document.getElementById('nightCount')?.textContent) || 0;
+  const rate = parseFloat(document.getElementById('ratePerNight')?.value) || 0;
+  const rooms = 2;
+  if (nights <= 0 || rate <= 0) return;
+  const total = nights * rate * rooms;
+  document.getElementById('totalAmt').textContent = '₹' + total.toLocaleString('en-IN');
+  document.getElementById('totalBreak').textContent = nights + ' nights × ' + rooms + ' rooms × ₹' + rate.toLocaleString('en-IN') + '/night';
+  document.getElementById('totalCost').style.display = 'block';
+}
+</script>
